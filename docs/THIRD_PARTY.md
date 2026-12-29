@@ -1,6 +1,6 @@
 # Third-party software
 
-Conversation Archive is released under the [MIT license](../LICENSE). It contains no third-party code. Its dependencies are installed separately by uv or pip under their own licences, all of which allow use with an MIT project. Checked 2026-12-29 against the installed versions in `uv.lock`.
+Momentsaid is released under the [MIT license](../LICENSE). It contains no third-party code. Its dependencies are installed separately by uv or pip under their own licences, all of which allow use with an MIT project. Checked 2026-12-29 against the installed versions in `uv.lock`.
 
 | Licence | Packages |
 |---|---|
@@ -24,4 +24,4 @@ An app bundle that includes the packages above would also have to include their 
 
 ## Names
 
-Marco Polo is a trademark of its owner, Joya Communications. Conversation Archive can import files exported from it and is not affiliated with, endorsed by or sponsored by them. Other product names belong to their owners.
+Marco Polo is a trademark of its owner, Joya Communications. Momentsaid can import files exported from it and is not affiliated with, endorsed by or sponsored by them. Other product names belong to their owners.

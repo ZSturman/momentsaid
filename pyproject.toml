@@ -3,7 +3,7 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "conversation-archive"
+name = "momentsaid"
 version = "0.2.0"
 description = "Search, transcribe and explore your own recorded video messages, entirely on your Mac"
 readme = "README.md"
@@ -26,10 +26,10 @@ dependencies = [
 pitch = ["librosa>=0.10.2,<0.12"]
 
 [project.urls]
-Repository = "https://github.com/ZSturman/conversation-archive"
+Repository = "https://github.com/ZSturman/momentsaid"
 
 [project.scripts]
-conversation-archive = "conversation_archive.cli:main"
+momentsaid = "momentsaid.cli:main"
 speech-style = "speech_style.cli:main"
 
 [tool.hatch.build]
@@ -39,7 +39,7 @@ exclude = ["private/", "Added/", "participants.json", ".env*", "*.mp4", "*.mov",
            "*.npz", "*.safetensors", "*.pem", "*.key"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/conversation_archive", "src/speech_style"]
+packages = ["src/momentsaid", "src/speech_style"]
 
 [tool.hatch.build.targets.sdist]
 # Named explicitly, so that new documents and folders are never packed by accident.

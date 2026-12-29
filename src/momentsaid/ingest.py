@@ -248,7 +248,7 @@ def register(db, root):
     prior = db.execute("SELECT value FROM settings WHERE key='source_root'").fetchone()
     if prior and Path(prior["value"]) != root:
         raise ValueError(f"This archive reads {prior['value']}. Keep each folder in an archive of its own: set "
-                         "CONVERSATION_ARCHIVE_DATA to another data folder first")
+                         "MOMENTSAID_DATA to another data folder first")
     with db:
         db.execute("INSERT OR IGNORE INTO settings VALUES('source_root',?)", (str(root),))
     return root, groups

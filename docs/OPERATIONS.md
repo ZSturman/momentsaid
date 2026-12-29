@@ -37,16 +37,16 @@ Reload the model every few hours in a long run. LM Studio's prompt cache grows u
 
 ## Speaking style
 
-`conversation-archive speaking-style` measures every recording that has a video and no current values. It is optional in **Process** (`conversation-archive process --speaking`) and off by default. It uses FFmpeg on the processor only: about 60 hours of video a minute with 6 workers on an M5 Pro. `--limit N` measures some, and an interrupted run continues where it stopped. A recording that cannot be decoded is marked failed and tried again next time.
+`momentsaid speaking-style` measures every recording that has a video and no current values. It is optional in **Process** (`momentsaid process --speaking`) and off by default. It uses FFmpeg on the processor only: about 60 hours of video a minute with 6 workers on an M5 Pro. `--limit N` measures some, and an interrupted run continues where it stopped. A recording that cannot be decoded is marked failed and tried again next time.
 
 ## Routine maintenance
 
 | When | Do |
 |---|---|
-| Before a bulk change | `conversation-archive export <path>` |
-| New recordings | `conversation-archive scan`, then `conversation-archive process` (add `--speaking` if you use it) |
-| After theme extraction or item corrections | `conversation-archive group-themes` |
-| Now and then | `conversation-archive verify`: IDs, checksums, dates, playback positions, integrity |
+| Before a bulk change | `momentsaid export <path>` |
+| New recordings | `momentsaid scan`, then `momentsaid process` (add `--speaking` if you use it) |
+| After theme extraction or item corrections | `momentsaid group-themes` |
+| Now and then | `momentsaid verify`: IDs, checksums, dates, playback positions, integrity |
 | After changing code | `uv run python -m unittest discover -s tests` |
 | Before sharing code or a package | Follow [RELEASE.md](RELEASE.md) |
 
@@ -54,13 +54,13 @@ Reload the model every few hours in a long run. LM Studio's prompt cache grows u
 
 ## Processing from the explorer
 
-**Add & process → Process** starts `conversation-archive process --job ID` as a detached child of the server; its output goes to `process-latest.log` in the data folder, and its steps to the `job` table. A job whose process has died is marked failed the next time the page loads. Transcription needs MLX Whisper (installed with the app on Apple Silicon) and FFmpeg; the Whisper weights are read from the Hugging Face cache.
+**Add & process → Process** starts `momentsaid process --job ID` as a detached child of the server; its output goes to `process-latest.log` in the data folder, and its steps to the `job` table. A job whose process has died is marked failed the next time the page loads. Transcription needs MLX Whisper (installed with the app on Apple Silicon) and FFmpeg; the Whisper weights are read from the Hugging Face cache.
 
 If transcription or the search index fails, for example because a model cannot be downloaded, that step is marked failed and the later stages still run. The log opens by itself and names the reason.
 
 ## Transcription
 
-`conversation-archive transcribe` (or **Process**) writes `.json`, `.srt` and `.txt` next to each video that has no transcript. It never replaces one.
+`momentsaid transcribe` (or **Process**) writes `.json`, `.srt` and `.txt` next to each video that has no transcript. It never replaces one.
 
 | Situation | What happens |
 |---|---|
@@ -78,16 +78,16 @@ If transcription or the search index fails, for example because a model cannot b
 ## Revisions: model output and validation are separate
 
 - **Model revision** `llm-facts-v1-google-gemma-4-12b-qat` holds the cached raw responses (`extraction_chunk.response`). Extraction writes here using validator v1, so cached output stays comparable.
-- **Claim revision** `llm-facts-v1-google-gemma-4-12b-qat-valv1.1` is what answers read. `conversation-archive revalidate` re-derives it from the cache with the latest validator (`LATEST_VALIDATOR` in `extract.py`). It is incremental and makes no model calls. Once a newer revision exists, extraction no longer reactivates the model revision; new chunks become visible after the next `revalidate`, which the pipeline runs.
-- To change validation rules, add them to `convert(..., validator=…)` behind a new version and bump `LATEST_VALIDATOR`, then run `conversation-archive revalidate`. Older claims stay stored, and corrections follow by `claim_key`.
-- `conversation-archive rederive SOURCE TARGET` does the same between named revisions.
+- **Claim revision** `llm-facts-v1-google-gemma-4-12b-qat-valv1.1` is what answers read. `momentsaid revalidate` re-derives it from the cache with the latest validator (`LATEST_VALIDATOR` in `extract.py`). It is incremental and makes no model calls. Once a newer revision exists, extraction no longer reactivates the model revision; new chunks become visible after the next `revalidate`, which the pipeline runs.
+- To change validation rules, add them to `convert(..., validator=…)` behind a new version and bump `LATEST_VALIDATOR`, then run `momentsaid revalidate`. Older claims stay stored, and corrections follow by `claim_key`.
+- `momentsaid rederive SOURCE TARGET` does the same between named revisions.
 
 ## Resuming and reprocessing
 
-- `conversation-archive extract-llm` is idempotent. Completed recordings are skipped. Within an unfinished recording, completed chunks are skipped and failed ones retried. A truncated response is retried once automatically at `--retry-tokens` (default 8,192).
+- `momentsaid extract-llm` is idempotent. Completed recordings are skipped. Within an unfinished recording, completed chunks are skipped and failed ones retried. A truncated response is retried once automatically at `--retry-tokens` (default 8,192).
 - `--order spread` (the default) processes the first recording of every month, then the second, and so on, so partial runs cover the whole timeline.
 - `--hours N` stops submitting chunks after N hours.
-- After extraction: run `conversation-archive revalidate`, then `conversation-archive reconcile`, then `conversation-archive coverage-report --output docs/private/COVERAGE.md`.
+- After extraction: run `momentsaid revalidate`, then `momentsaid reconcile`, then `momentsaid coverage-report --output docs/private/COVERAGE.md`.
 - A changed transcript file creates a new transcript version on `ingest`. Coverage for that recording drops until it is re-extracted, and old claims stay stored but inactive.
 
 ## Storage
@@ -96,21 +96,21 @@ Expect roughly 150 KB of database for each recording of a few minutes, model res
 
 ## Backup and recovery
 
-- Snapshot: `conversation-archive export <path>` (SQLite online backup, mode 600). Take one before every migration, regrouping or other bulk change, and keep a note of its SHA-256.
+- Snapshot: `momentsaid export <path>` (SQLite online backup, mode 600). Take one before every migration, regrouping or other bulk change, and keep a note of its SHA-256.
 - Check a snapshot: open it and run `PRAGMA integrity_check` and `PRAGMA foreign_key_check`.
-- Restore: stop `conversation-archive serve`, and any `extract-llm` run, then copy the snapshot to `archive.sqlite`. A snapshot from before a migration is upgraded the next time any `conversation-archive` command opens it. Remove stale `archive.sqlite-wal` and `-shm` files only after the processes have stopped.
-- Integrity: `conversation-archive verify` (also checks `PRAGMA quick_check` and foreign keys).
+- Restore: stop `momentsaid serve`, and any `extract-llm` run, then copy the snapshot to `archive.sqlite`. A snapshot from before a migration is upgraded the next time any `momentsaid` command opens it. Remove stale `archive.sqlite-wal` and `-shm` files only after the processes have stopped.
+- Integrity: `momentsaid verify` (also checks `PRAGMA quick_check` and foreign keys).
 
 ## Retention and deletion
 
-`conversation-archive purge-derived semantic|relations` clears rebuildable indexes and keeps corrections and reviews. Exclusions hide material without deleting it. No command deletes or edits source recordings or transcripts.
+`momentsaid purge-derived semantic|relations` clears rebuildable indexes and keeps corrections and reviews. Exclusions hide material without deleting it. No command deletes or edits source recordings or transcripts.
 
 ## Data folder
 
 | Situation | Folder used |
 |---|---|
-| `CONVERSATION_ARCHIVE_DATA` is set | That folder. Use it for a second or a demo archive |
-| New archive | `~/Library/Application Support/Conversation Archive` |
+| `MOMENTSAID_DATA` is set | That folder. Use it for a second or a demo archive |
+| New archive | `~/Library/Application Support/Momentsaid` |
 | An archive made while the app was called Marco Polo Life Archive | `~/Library/Application Support/Marco Polo Life Archive`, used where it is. Nothing is moved or copied |
 
 `--db FILE` opens one particular database.
@@ -119,6 +119,6 @@ Expect roughly 150 KB of database for each recording of a few minutes, model res
 
 Install the new version. Your archive, `participants.json`, corrections, cached model results and saved views keep working. What changes:
 
-- The command is `conversation-archive` instead of `marco`, and the Python package is `conversation_archive` instead of `marco_archive`. Update your own scripts.
-- Launch agents you installed for the idle scheduler still name the old module and would fail. Remove them (`launchctl bootout`, then delete the two `local.marco-archive.*.plist` files), or change `marco_archive.cli` to `conversation_archive.cli` in the scheduler's file.
+- The command is `momentsaid` instead of `marco`, and the Python package is `momentsaid` instead of `marco_archive`. Update your own scripts.
+- Launch agents you installed for the idle scheduler still name the old module and would fail. Remove them (`launchctl bootout`, then delete the two `local.marco-archive.*.plist` files), or change `marco_archive.cli` to `momentsaid.cli` in the scheduler's file.
 - To use the new folder name, stop the app and rename the data folder in Finder. The app finds it under either name.

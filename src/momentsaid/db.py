@@ -12,9 +12,9 @@ FORMER_NAME = "Marco Polo Life Archive"  # The app's name until December 2026.
 
 def data_folder(support=SUPPORT):
     """Where archives live. An archive made under the app's former name is used where it is, never moved or copied."""
-    if chosen := os.environ.get("CONVERSATION_ARCHIVE_DATA"):
+    if chosen := os.environ.get("MOMENTSAID_DATA"):
         return Path(chosen).expanduser().resolve()
-    current, former = support / "Conversation Archive", support / FORMER_NAME
+    current, former = support / "Momentsaid", support / FORMER_NAME
     if not (current / "archive.sqlite").exists() and (former / "archive.sqlite").exists():
         return former
     return current
@@ -46,7 +46,7 @@ def connect(path, *, create=False):
 def migrate(path):
     with closing(connect(path, create=True)) as db:
         current = db.execute("PRAGMA user_version").fetchone()[0]
-        for file in sorted(files("conversation_archive").joinpath("migrations").iterdir(), key=lambda x: x.name):
+        for file in sorted(files("momentsaid").joinpath("migrations").iterdir(), key=lambda x: x.name):
             if not file.name.endswith(".sql"):
                 continue
             version = int(file.name.split("_", 1)[0])

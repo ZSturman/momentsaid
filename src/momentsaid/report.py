@@ -1,4 +1,4 @@
-"""Coverage report: counts only, no transcript text, so it can live in docs/ (`conversation-archive coverage-report`)."""
+"""Coverage report: counts only, no transcript text, so it can live in docs/ (`momentsaid coverage-report`)."""
 from collections import Counter
 from datetime import datetime
 import json
@@ -40,7 +40,7 @@ def coverage_report(db):
         span_hours = (datetime.fromisoformat(last) - datetime.fromisoformat(first)).total_seconds() / 3600
     lines = [
         "# Coverage report", "",
-        f"Generated {datetime.now().isoformat(timespec='minutes')} by `uv run conversation-archive coverage-report --output docs/private/COVERAGE.md`. "
+        f"Generated {datetime.now().isoformat(timespec='minutes')} by `uv run momentsaid coverage-report --output docs/private/COVERAGE.md`. "
         "Counts only; no transcript content.", "",
         f"- Model revision (cached responses): `{model_rev}`",
         f"- Active claim revision: `{claims_rev}`", "",

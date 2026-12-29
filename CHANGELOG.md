@@ -18,12 +18,12 @@ The first version prepared for other people. The app was called Marco Polo Life 
 
 **Changed since the private version**
 
-- New name: the command is `conversation-archive`, the package `conversation_archive`. Existing archives keep working where they are: [upgrading](docs/OPERATIONS.md#upgrading-from-marco-polo-life-archive).
+- New name: the command is `momentsaid`, the package `momentsaid`. Existing archives keep working where they are: [upgrading](docs/OPERATIONS.md#upgrading-from-marco-polo-life-archive).
 - MIT license.
-- An invented demo archive to try the app with: `conversation-archive make-demo ~/demo`.
-- `CONVERSATION_ARCHIVE_DATA` chooses another data folder.
+- An invented demo archive to try the app with: `momentsaid make-demo ~/demo`.
+- `MOMENTSAID_DATA` chooses another data folder.
 - Installs with one command, without the source code.
-- `conversation-archive process FOLDER` imports, transcribes and indexes in one step. `serve --open` opens the browser.
+- `momentsaid process FOLDER` imports, transcribes and indexes in one step. `serve --open` opens the browser.
 - Suggested questions can be answered before any model has run, and errors say how to fix the problem.
 
 **Fixed**

@@ -1,6 +1,6 @@
-// Menu-bar helper for the Conversation Archive idle scheduler.
+// Menu-bar helper for the Momentsaid idle scheduler.
 //
-// It only displays and relays: the Python scheduler (`conversation-archive scheduler run`) makes every decision and writes
+// It only displays and relays: the Python scheduler (`momentsaid scheduler run`) makes every decision and writes
 // scheduler-state.json; this helper reads it once a second, shows the status in the menu bar, shows the
 // countdown in a non-activating floating panel, and writes the person's answers into scheduler-commands/.
 // The panel never takes keyboard focus and is not shown over full-screen apps. While a run is going the menu-bar
@@ -11,7 +11,7 @@ import AppKit
 let support = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support")
 // The same rule as db.data_folder(): an archive made under the app's former name stays where it is.
 let data: URL = {
-    let current = support.appendingPathComponent("Conversation Archive")
+    let current = support.appendingPathComponent("Momentsaid")
     let former = support.appendingPathComponent("Marco Polo Life Archive")
     let holds = { (folder: URL) in FileManager.default.fileExists(atPath: folder.appendingPathComponent("archive.sqlite").path) }
     return !holds(current) && holds(former) ? former : current
@@ -52,7 +52,7 @@ final class Agent: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ note: Notification) {
         item.button?.title = "◌"
-        item.button?.toolTip = "Conversation Archive processing"
+        item.button?.toolTip = "Momentsaid processing"
         Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.refresh() }
         refresh()
     }
@@ -84,7 +84,7 @@ final class Agent: NSObject, NSApplicationDelegate {
             title = "◉…"
         }
         item.button?.title = title
-        item.button?.toolTip = "Conversation Archive: " + (state["reason"] as? String ?? phase)
+        item.button?.toolTip = "Momentsaid: " + (state["reason"] as? String ?? phase)
         item.menu = menu(running: alive)
         if alive, phase == "needs_you", let needs = state["needs"] as? [String: Any] {
             let key = needsKey(needs)
@@ -224,7 +224,7 @@ final class Agent: NSObject, NSApplicationDelegate {
         let frame = NSRect(x: 0, y: 0, width: 420, height: 132)
         let panel = CountdownPanel(contentRect: frame, styleMask: [.nonactivatingPanel, .titled, .utilityWindow, .hudWindow],
                                    backing: .buffered, defer: false)
-        panel.title = "Conversation Archive Processing"
+        panel.title = "Momentsaid Processing"
         panel.level = .floating
         panel.isFloatingPanel = true
         panel.hidesOnDeactivate = false

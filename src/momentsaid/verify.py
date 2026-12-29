@@ -1,6 +1,6 @@
 """Independent integrity checks of the generated database against the original archive.
 
-`conversation-archive verify` reads source files only. It recomputes identifiers, hashes, transcript timing flags,
+`momentsaid verify` reads source files only. It recomputes identifiers, hashes, transcript timing flags,
 date conversions, and search round trips, then reports measured counts rather than stored claims.
 """
 from collections import Counter

@@ -284,7 +284,7 @@ def serve(db_path, port, open_page=False):
             try:
                 if url.path in STATIC:
                     file, mime = STATIC[url.path]
-                    self.deliver(files("conversation_archive").joinpath("web", file).read_bytes(), mime)
+                    self.deliver(files("momentsaid").joinpath("web", file).read_bytes(), mime)
                     return
                 with closing(connect(db_path)) as db:
                     if url.path == "/api/status":
@@ -385,10 +385,10 @@ def serve(db_path, port, open_page=False):
         if error.errno != errno.EADDRINUSE:
             raise
         raise ValueError(f"Port {port} is in use. The app may already be running at http://127.0.0.1:{port}. "
-                         f"Otherwise choose another port: conversation-archive serve --port {port + 1}") from None
+                         f"Otherwise choose another port: momentsaid serve --port {port + 1}") from None
     with server:
         address = f"http://127.0.0.1:{server.server_port}"
-        print(f"Conversation Archive · {address} · Ctrl-C stops it", flush=True)
+        print(f"Momentsaid · {address} · Ctrl-C stops it", flush=True)
         if open_page:
             webbrowser.open(address)
         try:

@@ -804,7 +804,7 @@ def stance_evolution(db, plan):
                   coverage=coverage_note(db, plan),
                   limitations=["Stance labels are relative to each statement's own wording, so they are not summed "
                                "into a single direction.", "Changes come from model-judged pairs of statements on the "
-                               "same proposition (conversation-archive reconcile).",
+                               "same proposition (momentsaid reconcile).",
                                "Arguments explored for discussion can read like positions."])
 
 
@@ -1140,7 +1140,7 @@ def conflicts(db, plan):
         ORDER BY cr.relation,cr.classification
     """, params).fetchall()
     if not rows:
-        return result("No conflicting claims detected among extracted claims in scope. Run 'conversation-archive reconcile' after "
+        return result("No conflicting claims detected among extracted claims in scope. Run 'momentsaid reconcile' after "
                       "extraction to refresh conflict detection. Absence of detected conflicts is not evidence of "
                       "agreement; only matching propositions are compared.", "unknown", coverage=coverage_note(db, plan))
     qualifications = [row for row in rows if row["classification"] == "qualification"]
@@ -1157,7 +1157,7 @@ def conflicts(db, plan):
             "Earlier and later statements are both kept; nothing is overwritten. Conflicts are judged only between "
             "statements on the same proposition by the same person.")
     return result(text, "supported", cited[:60], items=pairs[:200], coverage=coverage_note(db, plan),
-                  count_definition="Pairs come from 'conversation-archive reconcile': opposite positions on the same proposition by "
+                  count_definition="Pairs come from 'momentsaid reconcile': opposite positions on the same proposition by "
                                    "one person, non-overlapping explicit dates for a matching event, or a statement and "
                                    "its negation. Repeated mentions within a recording are not counted as conflicts.")
 

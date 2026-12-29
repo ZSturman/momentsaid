@@ -6,15 +6,15 @@ from unittest import mock
 import json
 import unittest
 
-from conversation_archive import pipeline, themes
-from conversation_archive.catalog import animals, group_detail, groups, overview, subjects
-from conversation_archive.db import connect, migrate
-from conversation_archive.explore import chronicle, explore, export_csv, fts_query
-from conversation_archive.ingest import identity, ingest
-from conversation_archive.lexicon import animals_in, run_lexicon, subjects_in
-from conversation_archive.people import clean_phases, person_profile
-from conversation_archive.server import apply_correction
-from conversation_archive.topics import run_rules
+from momentsaid import pipeline, themes
+from momentsaid.catalog import animals, group_detail, groups, overview, subjects
+from momentsaid.db import connect, migrate
+from momentsaid.explore import chronicle, explore, export_csv, fts_query
+from momentsaid.ingest import identity, ingest
+from momentsaid.lexicon import animals_in, run_lexicon, subjects_in
+from momentsaid.people import clean_phases, person_profile
+from momentsaid.server import apply_correction
+from momentsaid.topics import run_rules
 
 
 def item(**values):
@@ -224,8 +224,8 @@ class ExpansionTests(unittest.TestCase):
         with self.db:
             self.db.execute("INSERT INTO settings VALUES('source_root',?)", (str(self.source.resolve()),))
             self.db.execute("INSERT INTO job(id,kind,status) VALUES ('j1','process','running')")
-        with mock.patch("conversation_archive.semantic.build_index", return_value={"embedded": 0}), \
-             mock.patch("conversation_archive.ingest.verify_media", return_value={}):
+        with mock.patch("momentsaid.semantic.build_index", return_value={"embedded": 0}), \
+             mock.patch("momentsaid.ingest.verify_media", return_value={}):
             result = pipeline.process(self.db, self.database, lambda _: None, transcribe=False, use_model=False, job="j1")
         self.assertEqual(result["new_or_changed"], 1)
         job = pipeline.jobs(self.db)[0]
@@ -234,8 +234,8 @@ class ExpansionTests(unittest.TestCase):
         self.assertEqual(statuses["Model extraction of facts"], "skipped")
         self.assertEqual(statuses["Animals and subjects"], "complete")
         self.assertEqual(self.db.execute("SELECT count(*) FROM subject_mention WHERE value='cat'").fetchone()[0], 1)
-        with mock.patch("conversation_archive.semantic.build_index", return_value={}), \
-             mock.patch("conversation_archive.ingest.verify_media", return_value={}):
+        with mock.patch("momentsaid.semantic.build_index", return_value={}), \
+             mock.patch("momentsaid.ingest.verify_media", return_value={}):
             self.assertEqual(pipeline.process(self.db, self.database, lambda _: None, transcribe=False,
                                               use_model=False)["new_or_changed"], 0)
 

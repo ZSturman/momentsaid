@@ -7,8 +7,11 @@
 | Step | Why |
 |---|---|
 | Publish only the `public` branch | The private development history carries a personal email address and first names. `public` starts with one commit and has no older history ([RELEASE.md](RELEASE.md)) |
-| Choose the final name | `hansonbros/conversation-archive` has the same title, language and purpose (searchable transcripts of recorded conversations), and several other projects share the name. Changing it is easy now and hard after publication |
 | Install on another Mac | Clean installs were tested in an empty home folder with nothing cached, but only on one Mac. The Fresh Mac workflow does it on GitHub's hardware once the repository is public |
+
+## Name
+
+Called Momentsaid since 2026-12-29. The earlier working title, Conversation Archive, was dropped because `hansonbros/conversation-archive` has the same title, package name, command and a similar purpose. No exact match for Momentsaid was found on GitHub, PyPI, npm, Homebrew or the App Store. That is not a trademark clearance.
 
 ## What still limits the audience
 

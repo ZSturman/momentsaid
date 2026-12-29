@@ -1,8 +1,8 @@
 #!/bin/sh
 # This project has not been released, so every push is refused unless you ask for it. Even then, commits that would
 # publish a personal email address are refused.
-if [ "$CONVERSATION_ARCHIVE_ALLOW_PUSH" != 1 ]; then
-  echo "Push refused: this project is not released. After reading docs/RELEASE.md, use: CONVERSATION_ARCHIVE_ALLOW_PUSH=1 git push" >&2
+if [ "$MOMENTSAID_ALLOW_PUSH" != 1 ]; then
+  echo "Push refused: this project is not released. After reading docs/RELEASE.md, use: MOMENTSAID_ALLOW_PUSH=1 git push" >&2
   exit 1
 fi
 while read -r _ commit _ _; do

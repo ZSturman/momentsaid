@@ -11,7 +11,7 @@ from pathlib import Path
 import argparse
 import re
 
-from conversation_archive.db import DATA, connect
+from momentsaid.db import DATA, connect
 
 SKIP = {"private", "__pycache__", ".venv", ".git"}
 RUN = 6
@@ -33,7 +33,7 @@ def main():
     db = connect(args.db)
     db.execute("PRAGMA query_only=1")
     names = {r["name"]: r["type"] for r in db.execute("SELECT name,type FROM entity") if len(r["name"]) > 2}
-    from conversation_archive.participants import active
+    from momentsaid.participants import active
     names |= {name: "participant" for name in [*active().names, *active().names.values(), *active().aliases]}
     runs, checked = defaultdict(set), 0
     for root in args.paths:

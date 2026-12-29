@@ -1,6 +1,6 @@
-# Conversation Archive
+# Momentsaid
 
-Search and explore a personal library of recorded video messages on your own Mac. Look for "bookbinder story" or ask "How many recordings show Jordan commuting to work?", and every result links to the recording, the transcript passage and the moment it was said. With an optional local model it also answers questions such as "Where did Jordan work in 2024?"
+**Find the moment it was said.** Search and explore a personal library of recorded video messages on your own Mac. Look for "bookbinder story" or ask "How many recordings show Jordan commuting to work?", and every result links to the recording, the transcript passage and the moment it was said. With an optional local model it also answers questions such as "Where did Jordan work in 2024?"
 
 ![An answer that counts recordings, with the date, speaker and transcript passage behind it](docs/images/search.png)
 
@@ -8,7 +8,7 @@ Search and explore a personal library of recorded video messages on your own Mac
 - **Safe for your originals.** Recordings are only read, never changed, moved or deleted.
 - **Transcribes** what has no transcript yet, with Whisper.
 
-**Supported import source:** exports from the Marco Polo app. Other `.mp4` recordings work with limits: see [File names](#file-names). Conversation Archive is an independent project. It is not affiliated with, endorsed by or sponsored by Marco Polo or its owner, Joya Communications.
+**Supported import source:** exports from the Marco Polo app. Other `.mp4` recordings work with limits: see [File names](#file-names). Momentsaid is an independent project. It is not affiliated with, endorsed by or sponsored by Marco Polo or its owner, Joya Communications.
 
 ## Install
 
@@ -16,7 +16,7 @@ You need a Mac with Apple Silicon and [Homebrew](https://brew.sh). In Terminal:
 
 ```sh
 brew install uv ffmpeg
-uv tool install --python 3.12 https://github.com/ZSturman/conversation-archive/releases/download/v0.2.0/conversation_archive-0.2.0-py3-none-any.whl
+uv tool install --python 3.12 https://github.com/ZSturman/momentsaid/releases/download/v0.2.0/momentsaid-0.2.0-py3-none-any.whl
 uv tool update-shell        # once; then open a new Terminal window
 ```
 
@@ -26,15 +26,15 @@ uv tool update-shell        # once; then open a new Terminal window
 | About 3 GB of disk space | 1.2 GB for the program and its Python, 1.6 GB for Whisper (downloaded the first time you transcribe) and 30 MB for the search model |
 | 8 GB of memory, better 16 GB | Transcription uses 3 to 4.5 GB while it runs |
 
-To update, run the install command of the new version with `--force`. To uninstall: `uv tool uninstall conversation-archive`. Your archive and recordings stay where they are; see [Your data](#your-data).
+To update, run the install command of the new version with `--force`. To uninstall: `uv tool uninstall momentsaid`. Your archive and recordings stay where they are; see [Your data](#your-data).
 
 ## Try it with invented recordings
 
 ```sh
-export CONVERSATION_ARCHIVE_DATA=~/demo-data        # in this window, keep the demo apart from your own archive
-conversation-archive make-demo ~/demo
-conversation-archive process ~/demo --no-model --speaking
-conversation-archive serve --open
+export MOMENTSAID_DATA=~/demo-data        # in this window, keep the demo apart from your own archive
+momentsaid make-demo ~/demo
+momentsaid process ~/demo --no-model --speaking
+momentsaid serve --open
 ```
 
 This makes 13 short video messages between three people who do not exist, transcribes them and opens the app. The first run downloads Whisper, which takes a few minutes; the demo itself is then done in under a minute. Try "bookbinder story" or "otter". The pictures on this page show this demo. To remove it, delete `~/demo` and `~/demo-data`.
@@ -46,14 +46,14 @@ This makes 13 short video messages between three people who do not exist, transc
 Open a new Terminal window, so that the demo setting is gone, and run:
 
 ```sh
-conversation-archive process "/path/to/your/export" --no-model      # import, transcribe and index
-conversation-archive participants                                   # check who is in the archive and who "I" is
-conversation-archive serve --open                                   # open the app: http://127.0.0.1:8767
+momentsaid process "/path/to/your/export" --no-model      # import, transcribe and index
+momentsaid participants                                   # check who is in the archive and who "I" is
+momentsaid serve --open                                   # open the app: http://127.0.0.1:8767
 ```
 
 Existing transcripts (`.json`, `.srt` or `.txt` next to a video) are always reused. Only videos without one are transcribed, and the new transcript is written next to the video. Transcription runs at roughly 10 to 30 times playback speed on an M5 Pro. You can stop it with Ctrl-C; finished recordings are kept.
 
-When you add recordings, run `conversation-archive process --no-model` again, or use **Add & process** in the app. Finished work is skipped. `conversation-archive scan` shows what would happen without changing anything. Each archive reads one folder; `CONVERSATION_ARCHIVE_DATA` chooses another archive.
+When you add recordings, run `momentsaid process --no-model` again, or use **Add & process** in the app. Finished work is skipped. `momentsaid scan` shows what would happen without changing anything. Each archive reads one folder; `MOMENTSAID_DATA` chooses another archive.
 
 ### File names
 
@@ -66,11 +66,11 @@ Jordan_M_1_of_2/2026-08-05_14-12-23_PDT_Alex_R.mp4
 
 - A file with any other name is still searchable, but has no date or speaker, so it is missing from the timeline and from answers about people.
 - US, Canadian, European, Australian and New Zealand zone names, `JST`, `KST`, `SAST` and offsets such as `GMT+0530` are recognized. `CST` and `BST` are read as US Central and British Summer Time. `IST` keeps its clock time but gets no UTC time, because three countries use it.
-- Photos and other formats (`.jpg`, `.mov`, `.m4a`) are not imported. `conversation-archive scan` and **Add & process** list them.
+- Photos and other formats (`.jpg`, `.mov`, `.m4a`) are not imported. `momentsaid scan` and **Add & process** list them.
 
 ### Who is in the archive
 
-Names are worked out from the export: the owner is the person who sends to several conversations. If that is wrong, or people are called by other spellings, run `conversation-archive participants --save` and edit `participants.json` in the data folder:
+Names are worked out from the export: the owner is the person who sends to several conversations. If that is wrong, or people are called by other spellings, run `momentsaid participants --save` and edit `participants.json` in the data folder:
 
 ```json
 {"owner": "Alex R",
@@ -101,16 +101,16 @@ Set the owner before extracting facts or themes. The owner's name is part of the
 Search, topics, animals and subjects need no language model. Facts (jobs, places, events, beliefs) and themes come from a local model and are interpretations: the quote beside them is always the transcript. Measured accuracy is in [docs/EVALUATION.md](docs/EVALUATION.md).
 
 ```sh
-conversation-archive query "Where did Jordan work in 2024?" --brief
-conversation-archive query '"on my way to work"' --exact
-conversation-archive exclude person Jordan          # hide someone everywhere; --restore brings them back
+momentsaid query "Where did Jordan work in 2024?" --brief
+momentsaid query '"on my way to work"' --exact
+momentsaid exclude person Jordan          # hide someone everywhere; --restore brings them back
 ```
 
 ## Speaking style (optional)
 
 ```sh
-conversation-archive speaking-style                 # about an hour of video per second; no model
-conversation-archive speaking-summary --speaker Alex
+momentsaid speaking-style                 # about an hour of video per second; no model
+momentsaid speaking-summary --speaker Alex
 ```
 
 Pauses and loudness are **measured** from the audio. Pace and filler words are **estimates** that depend on Whisper's transcript, and Whisper usually leaves out "um" and "uh". Read [docs/SPEAKING_STYLE.md](docs/SPEAKING_STYLE.md) before drawing conclusions.
@@ -130,20 +130,20 @@ Install [LM Studio](https://lmstudio.ai), download the model `google/gemma-4-12b
 
 ```sh
 ~/.lmstudio/bin/lms load google/gemma-4-12b-qat --parallel 8 -c 40960 --ttl 7200 -y
-conversation-archive extract-llm --hours 2
-conversation-archive themes-llm --hours 2
-conversation-archive group-themes
+momentsaid extract-llm --hours 2
+momentsaid themes-llm --hours 2
+momentsaid group-themes
 ```
 
 The model needs about 7 GB of memory and can slow down a 24 GB Mac. See [docs/OPERATIONS.md](docs/OPERATIONS.md).
 
 ## Your data
 
-Everything the app creates is in `~/Library/Application Support/Conversation Archive/`, readable only by your user account. It is not encrypted, so turn on FileVault. An archive made while the app was called Marco Polo Life Archive keeps [its old folder](docs/OPERATIONS.md#data-folder).
+Everything the app creates is in `~/Library/Application Support/Momentsaid/`, readable only by your user account. It is not encrypted, so turn on FileVault. An archive made while the app was called Marco Polo Life Archive keeps [its old folder](docs/OPERATIONS.md#data-folder).
 
 ```sh
-conversation-archive export ~/Backups/conversation-archive.sqlite   # consistent snapshot
-conversation-archive verify                                  # check the archive against the recordings
+momentsaid export ~/Backups/momentsaid.sqlite   # consistent snapshot
+momentsaid verify                                  # check the archive against the recordings
 ```
 
 An archive holds other people's words as well as your own. Ask them before you share answers, exports or backups.
@@ -172,7 +172,7 @@ More in [known limits](docs/NEXT_STEPS.md).
 ### Work on the code
 
 ```sh
-git clone https://github.com/ZSturman/conversation-archive.git && cd conversation-archive
+git clone https://github.com/ZSturman/momentsaid.git && cd momentsaid
 uv sync                                              # then put `uv run` before each command
 uv run python -m unittest discover -s tests          # synthetic data only
 git config core.hooksPath ops/hooks                  # refuse private files in commits

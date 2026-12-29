@@ -56,7 +56,7 @@ Run with Whisper large-v3-turbo through the installed package, with network acce
 
 The existing transcript came from the same model, so the first three rows show that the pipeline reproduces it, not that it is right. Synthetic voices are clearer than real ones; expect more errors on real recordings. A clip repeating the same 40 words 25 times made Whisper loop, a known weakness.
 
-The invented demo archive (`conversation-archive make-demo`: 13 messages, 3 synthetic voices, 1,217 words) was transcribed on 2026-12-29 by a clean install that downloaded Whisper itself: about 10 seconds after the download. One word is wrong ("root" for "route"). Twenty more are spelled differently from the script, such as "book binder" for "bookbinder" and "11" for "eleven". A second run with the network blocked worked as well. An 11-second public recording of a real person (the President Kennedy clip in Whisper's own tests) was transcribed without a mistake. An earlier version of one message, 30.1 seconds long, got about 130 invented words after the end of the recording. That led to the rule that leaves out text where nothing can have been said ([OPERATIONS.md](OPERATIONS.md#transcription)); with it the clip is transcribed correctly.
+The invented demo archive (`momentsaid make-demo`: 13 messages, 3 synthetic voices, 1,217 words) was transcribed on 2026-12-29 by a clean install that downloaded Whisper itself: about 10 seconds after the download. One word is wrong ("root" for "route"). Twenty more are spelled differently from the script, such as "book binder" for "bookbinder" and "11" for "eleven". A second run with the network blocked worked as well. An 11-second public recording of a real person (the President Kennedy clip in Whisper's own tests) was transcribed without a mistake. An earlier version of one message, 30.1 seconds long, got about 130 invented words after the end of the recording. That led to the rule that leaves out text where nothing can have been said ([OPERATIONS.md](OPERATIONS.md#transcription)); with it the clip is transcribed correctly.
 
 ## Rules, links and conflicts
 
@@ -69,14 +69,14 @@ The invented demo archive (`conversation-archive make-demo`: 13 messages, 3 synt
 
 Themes have not been reviewed by hand.
 
-## Source checks (`conversation-archive verify`)
+## Source checks (`momentsaid verify`)
 
 All transcript checksums and 60 sampled videos matched, and every declared time zone agreed with daylight-saving rules. More than a third of the Whisper transcripts contain at least one segment with an invalid interval; those are never used as playback positions.
 
 ## Repeat it
 
 ```sh
-conversation-archive verify --mp4-sample 60
-conversation-archive demo --output "$HOME/demo-report.json"
-conversation-archive evaluate-labels LABELS.json
+momentsaid verify --mp4-sample 60
+momentsaid demo --output "$HOME/demo-report.json"
+momentsaid evaluate-labels LABELS.json
 ```

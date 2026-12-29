@@ -1,4 +1,4 @@
-"""Cooperative ownership of LM Studio models between local apps (Conversation Archive, BetterWorkspace).
+"""Cooperative ownership of LM Studio models between local apps (Momentsaid, BetterWorkspace).
 
 Files in ~/Library/Application Support/LocalModelLeases/ (one JSON file per owner, rewritten atomically):
 

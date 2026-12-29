@@ -6,8 +6,8 @@ import json
 import time
 import unittest
 
-from conversation_archive import leases, scheduler, themes
-from conversation_archive.scheduler import INSTANCE, OWNER, Scheduler, agent_activity
+from momentsaid import leases, scheduler, themes
+from momentsaid.scheduler import INSTANCE, OWNER, Scheduler, agent_activity
 
 
 class Clock:
@@ -426,8 +426,8 @@ class ActivityTests(unittest.TestCase):
 
 class WorkerStopTests(unittest.TestCase):
     def test_a_stopped_run_keeps_completed_chunks_and_the_next_run_does_not_redo_them(self):
-        from conversation_archive.db import connect, migrate
-        from conversation_archive.ingest import ingest
+        from momentsaid.db import connect, migrate
+        from momentsaid.ingest import ingest
         with TemporaryDirectory() as temp:
             root = Path(temp)
             source = root / "source"

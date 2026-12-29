@@ -24,22 +24,22 @@ def manifest_ids(path):
     return [item if isinstance(item, str) else item["recording_id"] for item in items], items
 
 
-START = """Conversation Archive: search your own recorded video messages on this Mac.
+START = """Momentsaid: search your own recorded video messages on this Mac.
 
-  conversation-archive make-demo ~/demo                 make invented recordings to try the app with
-  conversation-archive process "/path/to/your/export" --no-model
-                                                        import the folder, transcribe and index it
-  conversation-archive serve --open                     open the app in your browser
+  momentsaid make-demo ~/demo                 make invented recordings to try the app with
+  momentsaid process "/path/to/your/export" --no-model
+                                              import the folder, transcribe and index it
+  momentsaid serve --open                     open the app in your browser
 
-Originals are only read. All commands: conversation-archive --help"""
+Originals are only read. All commands: momentsaid --help"""
 
 
 def main():
     if len(sys.argv) == 1:
         print(START)
         return
-    parser = argparse.ArgumentParser(prog="conversation-archive", description="Search a private video conversation archive")
-    parser.add_argument("--version", action="version", version=f"conversation-archive {version('conversation-archive')}")
+    parser = argparse.ArgumentParser(prog="momentsaid", description="Search a private video conversation archive")
+    parser.add_argument("--version", action="version", version=f"momentsaid {version('momentsaid')}")
     parser.add_argument("--db", type=Path, default=DATA / "archive.sqlite")
     commands = parser.add_subparsers(dest="command", required=True)
 
@@ -229,12 +229,12 @@ def main():
         from .themes import YieldMachine
         if not isinstance(error, YieldMachine):
             raise
-        print(f"conversation-archive: {error}", file=sys.stderr, flush=True)
+        print(f"momentsaid: {error}", file=sys.stderr, flush=True)
         os._exit(75)  # EX_TEMPFAIL. Do not wait for requests still in flight; their chunks were not recorded.
     except KeyboardInterrupt:
-        parser.exit(130, "conversation-archive: stopped. Finished work is saved; run the same command again to continue.\n")
+        parser.exit(130, "momentsaid: stopped. Finished work is saved; run the same command again to continue.\n")
     except (OSError, ValueError) as error:
-        parser.exit(1, f"conversation-archive: {error}\n")
+        parser.exit(1, f"momentsaid: {error}\n")
 
 
 def run(db, args):
@@ -419,7 +419,7 @@ def run(db, args):
     if command == "verify-media":
         root = setting(db, "source_root")
         if not root:
-            raise ValueError('No recordings have been added yet. In Terminal, run: conversation-archive process "/path/to/your/folder" --no-model')
+            raise ValueError('No recordings have been added yet. In Terminal, run: momentsaid process "/path/to/your/folder" --no-model')
         return verify_media(db, Path(root), announce, limit=args.limit)
     result = status(db)
     if getattr(args, "recordings", False):

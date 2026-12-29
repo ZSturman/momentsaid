@@ -1,7 +1,7 @@
 # Architecture
 
 ```
-Archive folder (read-only)          Generated data (~/Library/Application Support/Conversation Archive)
+Archive folder (read-only)          Generated data (~/Library/Application Support/Momentsaid)
   <conversation>_N_of_M/<stamp>_<sender>.{mp4,json,srt,txt}
         │
         ▼ ingest.py ── recordings, assets (paths, sizes, SHA-256), transcript versions, segments, passages
@@ -37,7 +37,7 @@ Archive folder (read-only)          Generated data (~/Library/Application Suppor
 - **Interpretation is labeled.** Model descriptions, rule matches, keyword topics, and transcript text are shown and stored as different things.
 - **No model-written dates or SQL.** The model reports a time relation and copies time words. `temporal.resolve` computes the interval. The planner maps questions to fixed intents with bound parameters.
 - **Recording time ≠ event time ≠ knowledge time.** Each claim stores `observed_at` (the recording clock, i.e. knowledge time) and an event interval with its precision and basis. Past events with no time words get only an upper bound ("before the recording").
-- **Revisions, not overwrites.** Model output (a model revision with cached raw responses) and validation (a claim revision per validator version) are versioned separately. New rules are applied to the cache with `conversation-archive revalidate`; corrections attach to a revision-independent `claim_key`.
+- **Revisions, not overwrites.** Model output (a model revision with cached raw responses) and validation (a claim revision per validator version) are versioned separately. New rules are applied to the cache with `momentsaid revalidate`; corrections attach to a revision-independent `claim_key`.
 - **Coverage is always reported.** Each answer states how many recordings in scope were covered by full text, semantic indexing, keyword topics, and model extraction.
 
 ## Extraction pipeline (`extract.py`)
@@ -78,7 +78,7 @@ Interest periods use the **rate method**: months where the topic's share of the 
 
 ## Server
 
-`conversation-archive serve` binds 127.0.0.1 only and checks the `Host` header. Corrections are POSTs to `/api/correct`, which require JSON, a custom `X-Archive-Request` header (forcing a CORS preflight the server never grants), and a same-origin `Origin` when present. Responses are `no-store`, and request logging is disabled because queries can be private. An unexpected error is answered with status 500; only its type and code location are printed. Media uses HTTP range requests on the original MP4.
+`momentsaid serve` binds 127.0.0.1 only and checks the `Host` header. Corrections are POSTs to `/api/correct`, which require JSON, a custom `X-Archive-Request` header (forcing a CORS preflight the server never grants), and a same-origin `Origin` when present. Responses are `no-store`, and request logging is disabled because queries can be private. An unexpected error is answered with status 500; only its type and code location are printed. Media uses HTTP range requests on the original MP4.
 
 ## Questions and answers
 
@@ -121,7 +121,7 @@ The owner's name and optional `prompt_examples` are inserted into the extraction
 
 ## Speaking style (`speech_style`, `speaking.py`)
 
-`speech_style` is a standalone package that imports nothing from `conversation_archive`; a test enforces this. It has text counts (`text.py`), audio measurement (`audio.py`), their combination with flags and stated limits (`style.py`), local transcription (`transcribe.py`) and the `speech-style` command (`cli.py`). FFmpeg output is streamed in 10 ms windows, so no temporary audio is written. NumPy speeds it up and is not required; both paths give the same result.
+`speech_style` is a standalone package that imports nothing from `momentsaid`; a test enforces this. It has text counts (`text.py`), audio measurement (`audio.py`), their combination with flags and stated limits (`style.py`), local transcription (`transcribe.py`) and the `speech-style` command (`cli.py`). FFmpeg output is streamed in 10 ms windows, so no temporary audio is written. NumPy speeds it up and is not required; both paths give the same result.
 
 `speaking.py` is the archive's side. It passes stored transcript lines to the package, stores one row per recording and revision, and summarizes medians. `pipeline.py` uses the same `transcribe.py`, so there is one transcription implementation. It decodes audio in memory, fills holes in a sound track with silence so times match the video, leaves out text placed where nothing can have been said, and writes the JSON file first because it holds everything. Values and limits are in [SPEAKING_STYLE.md](SPEAKING_STYLE.md).
 
@@ -129,4 +129,4 @@ The owner's name and optional `prompt_examples` are inserted into the extraction
 
 Optional and off by default: [IDLE_SCHEDULER.md](IDLE_SCHEDULER.md).
 
-The scheduler is a state machine (watching → checking → countdown → starting → running → pausing, plus postponed, suppressed, cooldown, blocked, stopped, disabled, complete) driven by a one-second (running, countdown) or five-second loop. All machine inputs go through `Mac` (idle time, memory, power, display assertions, processes, LM Studio, AgentMonitor heartbeat) and all side effects through `Controller` (model load and unload, worker), so `tests/test_scheduler.py` drives every scenario with fakes and a fake clock. Sleep is detected as wall-clock time advancing faster than monotonic time. The worker is the ordinary `conversation-archive themes-llm` with `--served-as` and `--guard`; there is no second extraction pipeline.
+The scheduler is a state machine (watching → checking → countdown → starting → running → pausing, plus postponed, suppressed, cooldown, blocked, stopped, disabled, complete) driven by a one-second (running, countdown) or five-second loop. All machine inputs go through `Mac` (idle time, memory, power, display assertions, processes, LM Studio, AgentMonitor heartbeat) and all side effects through `Controller` (model load and unload, worker), so `tests/test_scheduler.py` drives every scenario with fakes and a fake clock. Sleep is detected as wall-clock time advancing faster than monotonic time. The worker is the ordinary `momentsaid themes-llm` with `--served-as` and `--guard`; there is no second extraction pipeline.

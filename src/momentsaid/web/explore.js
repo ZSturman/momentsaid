@@ -558,10 +558,10 @@ function overlayFromFilters(params) {
   if (params.about) return "person:" + params.about;
   return "";
 }
-function savedViews() { try { return JSON.parse(localStorage.getItem("conversation-archive-saved-views") || localStorage.getItem("marco-saved-views") /* former name */ || "[]"); } catch { return []; } }
+function savedViews() { try { return JSON.parse(localStorage.getItem("momentsaid-saved-views") || localStorage.getItem("conversation-archive-saved-views") || localStorage.getItem("marco-saved-views") /* former names */ || "[]"); } catch { return []; } }
 function saveView(params, name) {
   if (!name) { message.textContent = "Type a name for the view first."; return; }
-  try { localStorage.setItem("conversation-archive-saved-views", JSON.stringify([...savedViews().filter(v => v.name !== name), {name, params}])); }
+  try { localStorage.setItem("momentsaid-saved-views", JSON.stringify([...savedViews().filter(v => v.name !== name), {name, params}])); }
   catch { message.textContent = "This browser would not store the view."; return; }
   showExplore(params);
 }
@@ -700,7 +700,7 @@ function explorePanel(params, data) {
     for (const view of saved) {
       const c = node("span", undefined, "chip");
       c.append(button(view.name, () => go("explore", "", view.params), "link"),
-        button("×", () => { try { localStorage.setItem("conversation-archive-saved-views", JSON.stringify(saved.filter(v => v.name !== view.name))); } catch {} showExplore(params); }, "link"));
+        button("×", () => { try { localStorage.setItem("momentsaid-saved-views", JSON.stringify(saved.filter(v => v.name !== view.name))); } catch {} showExplore(params); }, "link"));
       box.append(c);
     }
     panel.append(node("h3", "Saved views"), box);

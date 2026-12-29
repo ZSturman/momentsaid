@@ -1,6 +1,6 @@
 """Idle-aware scheduler for the themes pass.
 
-A lightweight launchd agent (`conversation-archive scheduler run`) watches the Mac and runs the existing `conversation-archive themes-llm` worker
+A lightweight launchd agent (`momentsaid scheduler run`) watches the Mac and runs the existing `momentsaid themes-llm` worker
 only while nobody needs the computer:
 
 watching   no keyboard/mouse input for `idle_minutes`, then every safety check must pass for a minute:
@@ -40,14 +40,14 @@ import time
 from . import leases
 from .db import DATA
 
-OWNER = "conversation-archive"
-INSTANCE = "conversation-archive-themes"
+OWNER = "momentsaid"
+INSTANCE = "momentsaid-themes"
 MODEL = "google/gemma-4-12b-qat"
 LMS = Path.home() / ".lmstudio/bin/lms"
 LM_BASE = "http://127.0.0.1:1234"
 MONITOR_STATUS = Path.home() / "Library/Application Support/LocalAIAgentCompletionMonitor/status.json"
 MONITOR_OWNER = "better-workspace-agent-monitor"
-LOG_DIR = Path.home() / "Library/Logs/BetterWorkspace/conversation-archive-scheduler"
+LOG_DIR = Path.home() / "Library/Logs/BetterWorkspace/momentsaid-scheduler"
 
 DEFAULTS = {
     "enabled": True,
@@ -73,8 +73,8 @@ BUILD_TOOLS = {"xcodebuild", "swift-build", "swift-frontend", "swift-test", "cla
                "gradle", "java", "make", "cmake", "ninja", "pytest", "jest", "vitest", "tsc", "webpack", "esbuild",
                "npm", "pnpm", "yarn", "bun", "ibtool", "actool", "simctl"}
 SHELLS = {"zsh", "bash", "sh", "fish", "dash"}
-IGNORED_CPU = re.compile(r"llama-server|LM Studio|conversation_archive|conversation-archive scheduler|themes-llm|WindowServer|kernel_task|marco_archive|"
-                         r"ConversationArchiveAgent|MarcoArchiveAgent")  # marco_archive, MarcoArchiveAgent: former names
+IGNORED_CPU = re.compile(r"llama-server|LM Studio|momentsaid|themes-llm|WindowServer|kernel_task|marco_archive|"
+                         r"MomentsaidAgent|MarcoArchiveAgent")  # marco_archive, MarcoArchiveAgent: former names
 
 
 def now_iso(at=None):
@@ -295,7 +295,7 @@ def agent_activity(rows, home, now, quiet_seconds=1800):
 
 
 # BetterWorkspace is paused through the hold instead of being closed.
-NOT_CLOSABLE = {"ConversationArchiveAgent", "MarcoArchiveAgent", "LM Studio", "BetterWorkspace", "Finder", "Dock", "SystemUIServer",
+NOT_CLOSABLE = {"MomentsaidAgent", "MarcoArchiveAgent", "LM Studio", "BetterWorkspace", "Finder", "Dock", "SystemUIServer",
                 "Control Center", "NotificationCenter", "Spotlight", "loginwindow", "WindowManager"}
 
 
@@ -328,7 +328,7 @@ def other_cpu_cores(rows):
 # ------------------------------------------------------------------------------------------ the worker
 
 class Controller:
-    """Loads and unloads the private model instance and runs the existing `conversation-archive themes-llm` worker."""
+    """Loads and unloads the private model instance and runs the existing `momentsaid themes-llm` worker."""
 
     def __init__(self, db_path, config, log):
         self.db_path, self.config, self.log = Path(db_path), config, log
@@ -387,7 +387,7 @@ class Controller:
         if self.config["dry_run"]:
             command = ["/bin/sleep", str(int(self.config["segment_hours"] * 3600))]
         else:
-            command = [sys.executable, "-m", "conversation_archive.cli", "--db", str(self.db_path), "themes-llm",
+            command = [sys.executable, "-m", "momentsaid.cli", "--db", str(self.db_path), "themes-llm",
                        "--workers", str(self.config["workers"]), "--hours", str(self.config["segment_hours"]),
                        "--guard", "--served-as", INSTANCE] + (["--tolerate-warning"] if self.tolerate_warning else [])
         LOG_DIR.mkdir(parents=True, exist_ok=True)
@@ -446,7 +446,7 @@ class Controller:
             return
         LOG_DIR.mkdir(parents=True, exist_ok=True)
         with (LOG_DIR / "group-themes.log").open("w") as log:  # Latest run only, so a failure can be found.
-            subprocess.Popen([sys.executable, "-m", "conversation_archive.cli", "--db", str(self.db_path), "group-themes"],
+            subprocess.Popen([sys.executable, "-m", "momentsaid.cli", "--db", str(self.db_path), "group-themes"],
                              stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
 
     def remaining(self):
@@ -730,7 +730,7 @@ class Scheduler:
         self.set_phase("countdown", f"Starting in {self.config['countdown_minutes']:g} minutes unless postponed")
         self.event("countdown", seconds=seconds)
         if not self.agent_alive():
-            self.notify("Conversation Archive Processing",
+            self.notify("Momentsaid Processing",
                         f"The archive job will start in {self.config['countdown_minutes']:g} minutes. Open the "
                         "archive's Add & process page to postpone it.")
 
@@ -840,7 +840,7 @@ class Scheduler:
 
     def fail_start(self, reason):
         if self.state.get("manual"):
-            self.notify("Conversation Archive Processing", reason + ". Processing did not start.")
+            self.notify("Momentsaid Processing", reason + ". Processing did not start.")
             return self.end_manual_wait(reason)
         return self.abort_start(reason, pressure=False)
 
@@ -863,7 +863,7 @@ class Scheduler:
     def prepare_again(self, reason):
         """A manual run that had to stop for memory goes back to waiting, keeping BetterWorkspace paused."""
         if self.state.get("stopped"):
-            self.notify("Conversation Archive Processing", self.state["stopped"] + ".")
+            self.notify("Momentsaid Processing", self.state["stopped"] + ".")
             return self.end_manual_wait(self.state["stopped"])
         now = self.clock()
         leases.hold(OWNER, "archive processing you started", self.lease_root, now=now)
@@ -928,7 +928,7 @@ class Scheduler:
         if now - self.state.get("prepare_since", now) > self.config["manual_wait_minutes"] * 60:
             reason = (f"Gave up after {self.config['manual_wait_minutes']:g} minutes: " +
                       "; ".join((self.state.get("last_check") or {}).get("reasons") or ["it never became safe"]))
-            self.notify("Conversation Archive Processing", reason)
+            self.notify("Momentsaid Processing", reason)
             return self.end_manual_wait(reason)
         if now - self.state.get("last_renew", 0) >= 20:
             leases.hold(OWNER, "archive processing you started", self.lease_root, now=now)
@@ -1068,15 +1068,15 @@ class Scheduler:
                 self.state["worker_pid"] = pid
                 return self.event("next_segment", worker=pid)
             if manual and not left:
-                self.notify("Conversation Archive Processing", "Every recording has been read.")
+                self.notify("Momentsaid Processing", "Every recording has been read.")
             return self.pause("segment finished" if left else "every recording has been read", cooldown=0)
         if code == 75:
             return self.pause("the worker's own memory guard asked to pause",
                               cooldown=0 if manual else self.config["pressure_cooldown_minutes"], pressure=True,
                               then_prepare=manual)
         if manual:
-            self.notify("Conversation Archive Processing", f"The worker stopped unexpectedly (exit {code}). See "
-                        "worker.log in ~/Library/Logs/BetterWorkspace/conversation-archive-scheduler/.")
+            self.notify("Momentsaid Processing", f"The worker stopped unexpectedly (exit {code}). See "
+                        "worker.log in ~/Library/Logs/BetterWorkspace/momentsaid-scheduler/.")
         return self.pause(f"the worker stopped unexpectedly (exit {code})",
                           cooldown=self.config["start_failure_cooldown_minutes"])
 

@@ -101,7 +101,7 @@ CREATE TABLE theme_correction (
 );
 CREATE INDEX theme_correction_key ON theme_correction(item_key,id);
 
--- Groups are recomputed by `conversation-archive group-themes`. A group's key is the item_key of its earliest member.
+-- Groups are recomputed by `momentsaid group-themes`. A group's key is the item_key of its earliest member.
 CREATE TABLE theme_group (
     key TEXT PRIMARY KEY,
     type TEXT NOT NULL,
@@ -152,7 +152,7 @@ CREATE VIEW active_subject_mention AS
     JOIN eligible_recording r ON r.id=m.recording_id AND r.active_version=m.version
     WHERE m.revision=(SELECT value FROM settings WHERE key='lexicon_revision');
 
--- Background processing jobs started from the explorer (`conversation-archive process`).
+-- Background processing jobs started from the explorer (`momentsaid process`).
 CREATE TABLE job (
     id TEXT PRIMARY KEY,
     kind TEXT NOT NULL,

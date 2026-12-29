@@ -8,8 +8,8 @@ import shutil
 import socket
 import unittest
 
-from conversation_archive import cli, make_demo, pipeline
-from conversation_archive.db import connect
+from momentsaid import cli, make_demo, pipeline
+from momentsaid.db import connect
 
 SPOKEN = "1\n00:00:00,000 --> 00:00:04,000\nI finally started the job at the museum in Millbrook.\n"
 
@@ -24,7 +24,7 @@ class FirstStepsTests(unittest.TestCase):
     def run_cli(self, *words):
         out, err = StringIO(), StringIO()
         code = 0
-        with patch("sys.argv", ["conversation-archive", *map(str, words)]), redirect_stdout(out), redirect_stderr(err):
+        with patch("sys.argv", ["momentsaid", *map(str, words)]), redirect_stdout(out), redirect_stderr(err):
             try:
                 cli.main()
             except SystemExit as stop:
@@ -42,11 +42,11 @@ class FirstStepsTests(unittest.TestCase):
         self.assertEqual(code, 0)
         for command in ("make-demo", "process", "serve --open"):
             self.assertIn(command, out)
-        self.assertIn("conversation-archive ", self.run_cli("--version")[1])
+        self.assertIn("momentsaid ", self.run_cli("--version")[1])
 
     def test_process_registers_the_folder_the_first_time(self):
         source = self.export()
-        with patch("conversation_archive.semantic.build_index", return_value={"indexed": 0}):
+        with patch("momentsaid.semantic.build_index", return_value={"indexed": 0}):
             code, _, err = self.run_cli("--db", self.db, "process", self.root / "export", "--no-model")
             self.assertEqual((code, "serve --open" in err), (0, True), err)
             with closing(connect(self.db)) as db:
@@ -61,7 +61,7 @@ class FirstStepsTests(unittest.TestCase):
         (self.root / "empty").mkdir()
         self.assertIn("There is no folder at", self.run_cli("--db", self.db, "process", self.root / "nowhere")[2])
         self.assertIn("No .mp4 recordings", self.run_cli("--db", self.db, "process", self.root / "empty")[2])
-        self.assertIn("conversation-archive process", self.run_cli("--db", self.db, "scan")[2])
+        self.assertIn("momentsaid process", self.run_cli("--db", self.db, "scan")[2])
         with socket.socket() as busy:
             busy.bind(("127.0.0.1", 0))
             busy.listen()
@@ -89,8 +89,8 @@ class FirstStepsTests(unittest.TestCase):
     def test_model_stages_are_skipped_when_the_model_is_not_installed(self):
         self.export()
         server = {"reachable": True, "model": "some/model", "model_available": False}
-        with patch("conversation_archive.semantic.build_index", return_value={"indexed": 0}), \
-                patch("conversation_archive.pipeline.model_server_status", return_value=server):
+        with patch("momentsaid.semantic.build_index", return_value={"indexed": 0}), \
+                patch("momentsaid.pipeline.model_server_status", return_value=server):
             code, _, err = self.run_cli("--db", self.db, "process", self.root / "export")
         self.assertEqual(code, 0, err)
         self.assertIn("some/model is not installed", err)

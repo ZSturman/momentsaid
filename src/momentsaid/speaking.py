@@ -35,7 +35,7 @@ def run(db, announce, *, limit=None, workers=6):
     """Measure every recording not measured yet. Safe to stop and run again."""
     root = Path(setting(db, "source_root") or "")
     if not root.is_absolute():
-        raise ValueError('No recordings have been added yet. In Terminal, run: conversation-archive ingest "/path/to/your/folder"')
+        raise ValueError('No recordings have been added yet. In Terminal, run: momentsaid ingest "/path/to/your/folder"')
     root = root.resolve()
     if limit is not None and limit <= 0 or workers <= 0:
         raise ValueError("Limit and workers must be positive")

@@ -1,6 +1,6 @@
 # Data model
 
-SQLite with WAL, schema version 11 (`PRAGMA user_version`). Migrations in `src/conversation_archive/migrations/` run in order in one transaction each. Version 7 extended the original tables without dropping data.
+SQLite with WAL, schema version 11 (`PRAGMA user_version`). Migrations in `src/momentsaid/migrations/` run in order in one transaction each. Version 7 extended the original tables without dropping data.
 
 ## Sources and transcripts
 
@@ -26,8 +26,8 @@ SQLite with WAL, schema version 11 (`PRAGMA user_version`). Migrations in `src/c
 | `temporal_extent` | Event time: `relation` (now, recent, past, ongoing, future, unspecified), `earliest`, `latest` (exclusive), `precision`, verbatim `expression`, `basis` |
 | `claim_fts` | Full-text index over claim description, subject, object, and quote |
 | `topic` / `topic_mention` | Taxonomy (56 topics; 46 have keyword patterns) and mentions per segment span, by method (`lexicon`, `llm`, `user`) |
-| `entity`, `entity_alias`, `claim_entity` | People, places, and organizations named in active claims (proper names only), linked to claims by role (subject, object, location). Rebuilt by `conversation-archive reconcile`. Spelling variants are not merged automatically |
-| `claim_relation` | Derived relations between claims (`stance_change`, `status_conflict`, `date_conflict`) with a `classification` and detail. Rebuilt by `conversation-archive reconcile` |
+| `entity`, `entity_alias`, `claim_entity` | People, places, and organizations named in active claims (proper names only), linked to claims by role (subject, object, location). Rebuilt by `momentsaid reconcile`. Spelling variants are not merged automatically |
+| `claim_relation` | Derived relations between claims (`stance_change`, `status_conflict`, `date_conflict`) with a `classification` and detail. Rebuilt by `momentsaid reconcile` |
 | `claim_pair_judgment` | Cached local-model verdicts on pairs of beliefs by one person on the same proposition (same position, different questions, qualification, change of opinion, contradiction), keyed by the two claim keys and the model |
 | `reply_candidate` / `reply_review` | Inferred reply links with a cue segment, score, and `support` grade with shared rare words; user reviews kept as dated rows |
 
@@ -67,7 +67,7 @@ SQLite with WAL, schema version 11 (`PRAGMA user_version`). Migrations in `src/c
 - `theme_run`, `theme_chunk`: the themes model revision and its cached raw response per chunk (resumable, like `extraction_chunk`).
 - `theme_item`: one model-extracted item: `type` (story_idea, invention, theory, explanation, animal, death, emotional, dream, memory, recommendation, advice, funny), interpretation fields (`title`, `summary`, `details`, `area`, `concept`, `animal`, `emotions`, `intensity`, `fiction`, `owner`, `people`), the transcript `quote` and its segments and offsets, and `event_time` computed by `temporal.resolve`. `item_key` is revision-independent (transcript version, first segment, type). Full-text index `theme_item_fts`.
 - `theme_correction`: reject, restore, retitle, retype, move (into another item's group) and rename_group, keyed to `item_key`.
-- `theme_group`, `theme_group_member`: groups recomputed by `conversation-archive group-themes` (revision `group-v1`). A group's key is the `item_key` of its earliest member.
+- `theme_group`, `theme_group_member`: groups recomputed by `momentsaid group-themes` (revision `group-v1`). A group's key is the `item_key` of its earliest member.
 - `theme_dossier`: cached local-model dossiers and portraits, keyed by group or person and the hash of their evidence.
 - `job`: processing runs started from the explorer, with step status and the log tail.
 
@@ -90,7 +90,7 @@ SQLite with WAL, schema version 11 (`PRAGMA user_version`). Migrations in `src/c
 - `pilot-rules-v1`: Codex's 80-recording regex pilot (318 claims). Kept, inactive.
 - `rules-v4`: keyword topics and activity rules over every recording. Active. Earlier rule revisions v2 and v3 were this session's own intermediate output and were replaced.
 - `llm-facts-v1-google-gemma-4-12b-qat`: the model revision. Its cached raw responses are the source for re-derivation, and its claims (validator v1) stay stored but inactive once a newer claim revision exists.
-- `llm-facts-v1-google-gemma-4-12b-qat-valv1.1`: active claims, re-derived from the cache with validator v1.1 (`conversation-archive revalidate`).
+- `llm-facts-v1-google-gemma-4-12b-qat-valv1.1`: active claims, re-derived from the cache with validator v1.1 (`momentsaid revalidate`).
 - `reconcile-v1`, `reconcile-v2`, `reconcile-v3`: conflict relations. Only the latest is used in answers; earlier ones are kept for comparison.
 
 - `lexicon-v1`: animals and fine-grained subjects over every recording. Active.

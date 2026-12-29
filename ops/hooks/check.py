@@ -18,8 +18,8 @@ import zipfile
 
 SUPPORT = Path.home() / "Library/Application Support"
 # The second folder belongs to the app's former name and is still used by archives made with it.
-DATA = [Path(os.environ["CONVERSATION_ARCHIVE_DATA"])] if os.environ.get("CONVERSATION_ARCHIVE_DATA") else [
-    SUPPORT / "Conversation Archive", SUPPORT / "Marco Polo Life Archive"]
+DATA = [Path(os.environ["MOMENTSAID_DATA"])] if os.environ.get("MOMENTSAID_DATA") else [
+    SUPPORT / "Momentsaid", SUPPORT / "Marco Polo Life Archive"]
 # The project has no text, JSON or CSV files of its own, so any that appears is probably a transcript or an export.
 MEDIA = re.compile(r"\.(mp4|mov|m4[av]|mp3|wav|aiff?|flac|aac|srt|vtt|txt|json|csv|sqlite\w*|sqlite-\w+|db|jsonl|zip|safetensors|npz|pem|key|p12|log)$", re.I)
 PRIVATE = re.compile(r"(^|/)(private|Added|preserved|backups)/|(^|/)(participants\.json|\.env[^/]*)$")

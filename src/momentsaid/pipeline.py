@@ -43,7 +43,7 @@ UPLOAD_KINDS = {".mp4", ".json", ".srt", ".txt"}
 def source_root(db):
     root = setting(db, "source_root")
     if not root:
-        raise ValueError('No recordings have been added yet. In Terminal, run: conversation-archive process "/path/to/your/folder" --no-model')
+        raise ValueError('No recordings have been added yet. In Terminal, run: momentsaid process "/path/to/your/folder" --no-model')
     return Path(root).resolve()
 
 
@@ -320,7 +320,7 @@ def process(db, db_path, announce, *, transcribe=True, use_model=True, speaking=
         tracker.step("Group themes", group_items, db, tracker.log)
         tracker.save("complete")
         if not job:
-            announce("Finished. Open the app with: conversation-archive serve --open")
+            announce("Finished. Open the app with: momentsaid serve --open")
         return {"new_or_changed": len(fresh), "steps": tracker.steps}
     except Exception:
         tracker.lines.append(traceback.format_exc(limit=4))
@@ -329,13 +329,13 @@ def process(db, db_path, announce, *, transcribe=True, use_model=True, speaking=
 
 
 def start_job(db, db_path, options):
-    """Launch `conversation-archive process` in its own process so the explorer stays responsive."""
+    """Launch `momentsaid process` in its own process so the explorer stays responsive."""
     with JOB_LOCK:
         running = running_job(db)
         if running:
             raise ValueError("A processing job is already running")
         job_id = sha256(f"{time.time()}:{os.getpid()}".encode()).hexdigest()[:16]
-        command = [str(Path(sys.executable)), "-m", "conversation_archive.cli", "--db", str(db_path), "process", "--job", job_id]
+        command = [str(Path(sys.executable)), "-m", "momentsaid.cli", "--db", str(db_path), "process", "--job", job_id]
         if not options.get("transcribe", True):
             command.append("--no-transcribe")
         if not options.get("model", True):

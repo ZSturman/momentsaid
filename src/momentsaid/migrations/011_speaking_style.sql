@@ -17,7 +17,7 @@ CREATE VIEW active_theme_item AS
       AND i.rowid=(SELECT max(j.rowid) FROM theme_item j WHERE j.item_key=i.item_key AND j.revision=i.revision)
       AND NOT EXISTS (SELECT 1 FROM exclusion e WHERE e.kind='person' AND e.value=i.owner);
 
--- Optional speaking-style measurements (`conversation-archive speaking-style`). Columns up to `pauses` are measured from the audio
+-- Optional speaking-style measurements (`momentsaid speaking-style`). Columns up to `pauses` are measured from the audio
 -- signal; columns from `words` on are estimates that depend on the Whisper transcript.
 CREATE TABLE speaking_style (
     recording_id TEXT NOT NULL REFERENCES recording(id),

@@ -1,4 +1,4 @@
-"""Make a small folder of invented video messages to try the app with: conversation-archive make-demo FOLDER
+"""Make a small folder of invented video messages to try the app with: momentsaid make-demo FOLDER
 
 Every person, place and event is made up. The voices are the ones built into macOS and the picture is a plain color, so
 the files can be shown in public. Needs macOS (`say`) and FFmpeg. Nothing outside the folder you name is touched.
@@ -113,5 +113,5 @@ def make_demo(folder):
                             "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-map_metadata", "-1", "-t", length,
                             folder / f"{stamp}_{zone}_{sender}.mp4"], check=True)
     return (f'{len(MESSAGES)} invented recordings are in {root}\n\nNext:\n'
-            f'  export CONVERSATION_ARCHIVE_DATA="{root}-data"    # keeps the demo apart from your own archive\n'
-            f'  conversation-archive process "{root}" --no-model --speaking\n  conversation-archive serve --open')
+            f'  export MOMENTSAID_DATA="{root}-data"    # keeps the demo apart from your own archive\n'
+            f'  momentsaid process "{root}" --no-model --speaking\n  momentsaid serve --open')

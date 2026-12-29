@@ -11,10 +11,10 @@ import sys
 import time
 import unittest
 
-from conversation_archive import pipeline, server
-from conversation_archive.db import connect, migrate, recording_stages, status
-from conversation_archive.ingest import identity, ingest
-from conversation_archive.verify import verify
+from momentsaid import pipeline, server
+from momentsaid.db import connect, migrate, recording_stages, status
+from momentsaid.ingest import identity, ingest
+from momentsaid.verify import verify
 from speech_style import transcribe
 
 from test_regressions import Fixture, quiet
@@ -196,8 +196,8 @@ class TranscriptionTests(Fixture):
         self.write(DAY, ["My cat knocked over the lamp."])
         with self.db:
             self.db.execute("INSERT INTO settings VALUES('source_root',?)", (str(self.source),))
-        with mock.patch("conversation_archive.semantic.fetch_model", side_effect=ConnectionError("offline")), \
-             mock.patch("conversation_archive.ingest.verify_media", return_value={}):
+        with mock.patch("momentsaid.semantic.fetch_model", side_effect=ConnectionError("offline")), \
+             mock.patch("momentsaid.ingest.verify_media", return_value={}):
             result = pipeline.process(self.db, self.database, quiet, use_model=False)
         steps = {step["name"]: step for step in result["steps"]}
         self.assertEqual(steps["Semantic index"]["status"], "failed")
@@ -221,9 +221,9 @@ class TranscriptionTests(Fixture):
         self.assertIsNone(pipeline.running_job(self.db))
 
     def test_ctrl_c_ends_without_a_traceback(self):
-        from conversation_archive import cli
+        from momentsaid import cli
         with mock.patch.object(cli, "run", side_effect=KeyboardInterrupt), mock.patch("sys.stderr"), \
-             mock.patch("sys.argv", ["conversation-archive", "--db", str(self.database), "transcribe"]), self.assertRaises(SystemExit) as stop:
+             mock.patch("sys.argv", ["momentsaid", "--db", str(self.database), "transcribe"]), self.assertRaises(SystemExit) as stop:
             cli.main()
         self.assertEqual(stop.exception.code, 130)
 
@@ -231,7 +231,7 @@ class TranscriptionTests(Fixture):
         from threading import Thread
         from urllib.error import HTTPError
         from urllib.request import Request, urlopen
-        from conversation_archive import scheduler
+        from momentsaid import scheduler
         made = []
         real = server.ThreadingHTTPServer
         with mock.patch.object(server, "ThreadingHTTPServer", lambda *a: made.append(real(*a)) or made[0]), \

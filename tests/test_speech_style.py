@@ -108,7 +108,7 @@ class SpeechStyleTests(unittest.TestCase):
             analyze_audio(self.root / "missing.wav")
 
     def test_import_needs_no_optional_packages_and_has_no_archive_dependency(self):
-        code = ("import sys\nfor name in ('numpy','librosa','mlx_whisper','conversation_archive'): sys.modules[name]=None\n"
+        code = ("import sys\nfor name in ('numpy','librosa','mlx_whisper','momentsaid'): sys.modules[name]=None\n"
                 "import speech_style, speech_style.cli, speech_style.transcribe\n"
                 "print(speech_style.analyze_text('um hello')['word_count'])")
         source = Path(audio.__file__).resolve().parents[1]

@@ -5,10 +5,10 @@
 # rerunning after a crash, reboot, or LM Studio outage resumes where it stopped.
 set -u
 PROJECT="${0:A:h:h}"
-DATA="$HOME/Library/Application Support/Conversation Archive"
+DATA="$HOME/Library/Application Support/Momentsaid"
 FORMER="$HOME/Library/Application Support/Marco Polo Life Archive"  # the app's former name
 [[ ! -e "$DATA/archive.sqlite" && -e "$FORMER/archive.sqlite" ]] && DATA="$FORMER"
-LOGDIR="$HOME/Library/Logs/BetterWorkspace/conversation-archive-extraction"
+LOGDIR="$HOME/Library/Logs/BetterWorkspace/momentsaid-extraction"
 LMS="$HOME/.lmstudio/bin/lms"
 MODEL="google/gemma-4-12b-qat"
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:$HOME/.local/bin"
@@ -35,7 +35,7 @@ if ! curl -s --max-time 5 http://127.0.0.1:1234/v1/models >/dev/null; then
 fi
 # Prints "<recordings not yet complete> <complete chunks>" for the model revision.
 progress() {
-  uv run conversation-archive extraction-status | "$PROJECT/.venv/bin/python" -c \
+  uv run momentsaid extraction-status | "$PROJECT/.venv/bin/python" -c \
     'import json,sys; s=json.load(sys.stdin); print(sum(t["recordings"]-t["complete"] for t in s["threads"]), s["chunks"]-s["failed_chunks"])'
 }
 # llama-server keeps a prompt cache and context checkpoints in RAM that grow over a long run. On a
@@ -49,21 +49,21 @@ while true; do
   "$LMS" unload "$MODEL" >/dev/null 2>&1
   "$LMS" load "$MODEL" --parallel 8 -c 40960 --ttl 7200 -y || { step model-load-failed-will-retry; exit 75; }
   step extracting
-  uv run conversation-archive extract-llm --workers 8 --hours 3 || { step extraction-interrupted-will-retry; exit 75; }
+  uv run momentsaid extract-llm --workers 8 --hours 3 || { step extraction-interrupted-will-retry; exit 75; }
   read pending done_after <<< "$(progress)"
   # A segment that completes nothing new leaves only persistent failures for the retry step.
   [[ $done_after == $done_before ]] && break
 done
 step retrying-failures
-uv run conversation-archive extract-llm --workers 1 --max-tokens 4096 --retry-tokens 12288 || { step retry-interrupted-will-retry; exit 75; }
+uv run momentsaid extract-llm --workers 1 --max-tokens 4096 --retry-tokens 12288 || { step retry-interrupted-will-retry; exit 75; }
 step revalidating
-uv run conversation-archive revalidate || { step revalidate-failed; exit 1; }
+uv run momentsaid revalidate || { step revalidate-failed; exit 1; }
 step reconciling
-uv run conversation-archive reconcile || { step reconcile-failed; exit 1; }
+uv run momentsaid reconcile || { step reconcile-failed; exit 1; }
 step reporting
-uv run conversation-archive coverage-report --output "$PROJECT/docs/private/COVERAGE.md"
-uv run conversation-archive extraction-status > "$DATA/extraction-status.json"
-uv run conversation-archive evaluate "$DATA/eval-cases.json" > "$DATA/eval-functional.json"
-uv run conversation-archive demo --output "$DATA/demo-report.json" > /dev/null
+uv run momentsaid coverage-report --output "$PROJECT/docs/private/COVERAGE.md"
+uv run momentsaid extraction-status > "$DATA/extraction-status.json"
+uv run momentsaid evaluate "$DATA/eval-cases.json" > "$DATA/eval-functional.json"
+uv run momentsaid demo --output "$DATA/demo-report.json" > /dev/null
 chmod 600 "$DATA"/*.json
 step complete

@@ -7,9 +7,9 @@ from unittest import mock
 import os
 import unittest
 
-from conversation_archive import extract, themes, threads
-from conversation_archive.db import FORMER_NAME, connect, data_folder, migrate
-from conversation_archive.semantic import installed_model
+from momentsaid import extract, themes, threads
+from momentsaid.db import FORMER_NAME, connect, data_folder, migrate
+from momentsaid.semantic import installed_model
 
 
 class RenameTests(unittest.TestCase):
@@ -17,11 +17,11 @@ class RenameTests(unittest.TestCase):
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.support = Path(temporary.name).resolve()
-        self.current, self.former = self.support / "Conversation Archive", self.support / FORMER_NAME
+        self.current, self.former = self.support / "Momentsaid", self.support / FORMER_NAME
         environment = mock.patch.dict(os.environ)
         environment.start()
         self.addCleanup(environment.stop)
-        os.environ.pop("CONVERSATION_ARCHIVE_DATA", None)
+        os.environ.pop("MOMENTSAID_DATA", None)
 
     def test_new_archives_use_the_new_folder(self):
         self.assertEqual(data_folder(self.support), self.current)
@@ -42,7 +42,7 @@ class RenameTests(unittest.TestCase):
 
     def test_a_chosen_folder_wins(self):
         migrate(self.former / "archive.sqlite")
-        os.environ["CONVERSATION_ARCHIVE_DATA"] = str(self.support / "demo")
+        os.environ["MOMENTSAID_DATA"] = str(self.support / "demo")
         self.assertEqual(data_folder(self.support), self.support / "demo")
 
     def test_the_search_model_is_found_after_the_folder_is_renamed(self):

@@ -5,19 +5,19 @@ from unittest import mock
 import json
 import unittest
 
-from conversation_archive import extract
-from conversation_archive.answers import employment_status
-from conversation_archive.db import connect, coverage, migrate
-from conversation_archive.evaluate import verify_citation
-from conversation_archive.ingest import ingest
-from conversation_archive.knowledge import correct, correct_topic, correct_transcript, overlapping, reconcile, union_ms
-from conversation_archive.maintenance import set_exclusion
-from conversation_archive.planner import make_plan
-from conversation_archive.query import answer
-from conversation_archive.server import apply_correction, recording_detail, requested_range
-from conversation_archive.temporal import resolve
-from conversation_archive.threads import analyze_replies, list_replies, review_reply
-from conversation_archive.topics import run_rules
+from momentsaid import extract
+from momentsaid.answers import employment_status
+from momentsaid.db import connect, coverage, migrate
+from momentsaid.evaluate import verify_citation
+from momentsaid.ingest import ingest
+from momentsaid.knowledge import correct, correct_topic, correct_transcript, overlapping, reconcile, union_ms
+from momentsaid.maintenance import set_exclusion
+from momentsaid.planner import make_plan
+from momentsaid.query import answer
+from momentsaid.server import apply_correction, recording_detail, requested_range
+from momentsaid.temporal import resolve
+from momentsaid.threads import analyze_replies, list_replies, review_reply
+from momentsaid.topics import run_rules
 
 
 def fact(**values):
@@ -238,7 +238,7 @@ class ArchiveTests(unittest.TestCase):
             with self.db:
                 extract.store_chunk(self.db, row, lines, "c" + rid, "llm-test", "m", "x", response([]), claims, topics,
                                     rejected)
-        from conversation_archive import knowledge
+        from momentsaid import knowledge
         judged = {}
 
         def judge(db, candidates, **_):

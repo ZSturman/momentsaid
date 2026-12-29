@@ -509,8 +509,8 @@ function firstSteps() {
   card.append(node("h2", "Start your archive"), node("p", "Nothing has been added yet. The app reads a folder of videos and never changes, moves or deletes them.", "meta"), steps);
   for (const [text, command] of [
     ["Put your Marco Polo export, or your own dated video recordings, in one folder.", ""],
-    ["In Terminal, import the folder. This also transcribes recordings that have no transcript, and builds the search index:", 'conversation-archive process "/path/to/your/folder" --no-model'],
-    ["Check who is in the archive, and who “I” is:", "conversation-archive participants"]]) {
+    ["In Terminal, import the folder. This also transcribes recordings that have no transcript, and builds the search index:", 'momentsaid process "/path/to/your/folder" --no-model'],
+    ["Check who is in the archive, and who “I” is:", "momentsaid participants"]]) {
     const step = node("li", text);
     if (command) step.append(node("pre", command));
     steps.append(step);

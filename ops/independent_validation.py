@@ -15,10 +15,10 @@ import sys
 os.environ["HF_HUB_OFFLINE"] = "1"
 os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
 
-from conversation_archive import db as archive_db
-from conversation_archive import evaluate, extract, verify
-from conversation_archive.planner import make_plan
-from conversation_archive.query import answer, related_claims, retrieve
+from momentsaid import db as archive_db
+from momentsaid import evaluate, extract, verify
+from momentsaid.planner import make_plan
+from momentsaid.query import answer, related_claims, retrieve
 
 PRIVATE = Path(__file__).resolve().parents[1] / "docs" / "private"
 

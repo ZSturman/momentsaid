@@ -14,19 +14,19 @@ import subprocess
 import time
 import unittest
 
-from conversation_archive import extract, participants, pipeline, server, speaking, themes
-from conversation_archive.answers import HANDLERS
-from conversation_archive.catalog import group_detail, groups, overview
-from conversation_archive.db import connect, migrate
-from conversation_archive.evaluate import example_questions
-from conversation_archive.explore import chronicle, explore
-from conversation_archive.ingest import ingest
-from conversation_archive.knowledge import analytics, reconcile
-from conversation_archive.lexicon import run_lexicon
-from conversation_archive.people import person_profile
-from conversation_archive.query import answer, make_plan
-from conversation_archive.threads import analyze_replies
-from conversation_archive.topics import run_rules
+from momentsaid import extract, participants, pipeline, server, speaking, themes
+from momentsaid.answers import HANDLERS
+from momentsaid.catalog import group_detail, groups, overview
+from momentsaid.db import connect, migrate
+from momentsaid.evaluate import example_questions
+from momentsaid.explore import chronicle, explore
+from momentsaid.ingest import ingest
+from momentsaid.knowledge import analytics, reconcile
+from momentsaid.lexicon import run_lexicon
+from momentsaid.people import person_profile
+from momentsaid.query import answer, make_plan
+from momentsaid.threads import analyze_replies
+from momentsaid.topics import run_rules
 
 from test_archive import fact, response as fact_response
 from test_expansion import item, response as item_response
@@ -109,7 +109,7 @@ class UndatedTests(Fixture):
         return plans
 
     def check_everything(self):
-        with mock.patch("conversation_archive.knowledge.judge_pairs", side_effect=lambda db, pairs: {
+        with mock.patch("momentsaid.knowledge.judge_pairs", side_effect=lambda db, pairs: {
                 (pair[0]["claim_key"], pair[1]["claim_key"]): "change_of_opinion" for pair in pairs}):
             relations = reconcile(self.db)
         self.assertTrue(relations)
@@ -167,7 +167,7 @@ class RepeatedItemTests(Fixture):
         old = self.path / "old.sqlite"
         from importlib.resources import files
         with closing(sqlite3.connect(old)) as db:
-            for script in sorted(files("conversation_archive").joinpath("migrations").iterdir(), key=lambda f: f.name):
+            for script in sorted(files("momentsaid").joinpath("migrations").iterdir(), key=lambda f: f.name):
                 if script.name.endswith(".sql") and script.name < "011":
                     db.executescript(script.read_text())
             db.execute("PRAGMA user_version=10")
@@ -248,8 +248,8 @@ class SpeakingTests(Fixture):
         self.load()
         with self.db:
             self.db.execute("INSERT INTO settings VALUES('source_root',?) ON CONFLICT(key) DO NOTHING", (str(self.source),))
-        with mock.patch("conversation_archive.semantic.build_index", return_value={}), \
-             mock.patch("conversation_archive.ingest.verify_media", return_value={}):
+        with mock.patch("momentsaid.semantic.build_index", return_value={}), \
+             mock.patch("momentsaid.ingest.verify_media", return_value={}):
             for chosen, status in ((False, "skipped"), (True, "complete")):
                 steps = pipeline.process(self.db, self.database, quiet, transcribe=False, use_model=False, speaking=chosen)["steps"]
                 self.assertEqual(next(s for s in steps if s["name"].startswith("Speaking"))["status"], status)
@@ -279,7 +279,7 @@ class ParticipantTests(Fixture):
         run_rules(self.db, quiet)
         run_lexicon(self.db, quiet)
         self.assertNotIn("Where did", " ".join(example_questions(self.db)))  # Jobs need facts from a model.
-        with mock.patch("conversation_archive.evaluate.has_facts", return_value=True):
+        with mock.patch("momentsaid.evaluate.has_facts", return_value=True):
             questions = example_questions(self.db)
         self.assertIn("Where did Jordan work in 2024?", questions)
         self.assertNotIn("{", " ".join(questions))
@@ -342,7 +342,7 @@ class ServerErrorTests(Fixture):
                     break
                 except OSError:
                     time.sleep(0.05)
-            with mock.patch("conversation_archive.server.answer", side_effect=RuntimeError("secret words")):
+            with mock.patch("momentsaid.server.answer", side_effect=RuntimeError("secret words")):
                 with self.assertRaises(HTTPError) as caught:
                     urlopen(url + "/api/search?q=secret+words", timeout=5)
             self.assertEqual(caught.exception.code, 500)
