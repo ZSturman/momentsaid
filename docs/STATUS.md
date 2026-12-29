@@ -17,8 +17,8 @@ Updated 2026-12-29 for version 0.2.0. Release notes are in [CHANGELOG.md](../CHA
 
 | Platform | State |
 |---|---|
-| macOS on Apple Silicon | Supported. Developed and tested on macOS 27.3 with Python 3.12 |
+| macOS on Apple Silicon | Supported. Developed and tested on one Mac (M5 Pro) with macOS 27.3 and Python 3.12 |
 | macOS on Intel | Not tested. Transcription is not available; recordings need existing transcripts |
 | Linux, Windows | Not supported |
 
-Memory while transcribing: 3 to 4.5 GB. Disk: about 1.1 GB for the environment, 1.6 GB for Whisper and 30 MB for the search model. The optional facts and themes need about 7 GB of memory more.
+Memory while transcribing: 3 to 4.5 GB. Disk: about 1.2 GB for the program and its Python, 1.6 GB for Whisper and 30 MB for the search model. The optional facts and themes need about 7 GB of memory more.

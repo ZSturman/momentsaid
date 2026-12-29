@@ -1,5 +1,7 @@
 # Operations
 
+In a copy of the source code, put `uv run` before each command.
+
 ## Local models
 
 | Use | Model | Where |
@@ -35,16 +37,16 @@ Reload the model every few hours in a long run. LM Studio's prompt cache grows u
 
 ## Speaking style
 
-`uv run conversation-archive speaking-style` measures every recording that has a video and no current values. It is optional in **Process** (`conversation-archive process --speaking`) and off by default. It uses FFmpeg on the processor only: about 60 hours of video a minute with 6 workers on an M5 Pro. `--limit N` measures some, and an interrupted run continues where it stopped. A recording that cannot be decoded is marked failed and tried again next time.
+`conversation-archive speaking-style` measures every recording that has a video and no current values. It is optional in **Process** (`conversation-archive process --speaking`) and off by default. It uses FFmpeg on the processor only: about 60 hours of video a minute with 6 workers on an M5 Pro. `--limit N` measures some, and an interrupted run continues where it stopped. A recording that cannot be decoded is marked failed and tried again next time.
 
 ## Routine maintenance
 
 | When | Do |
 |---|---|
-| Before a bulk change | `uv run conversation-archive export <path>` |
-| New recordings | `uv run conversation-archive scan`, then `uv run conversation-archive process` (add `--speaking` if you use it) |
-| After theme extraction or item corrections | `uv run conversation-archive group-themes` |
-| Now and then | `uv run conversation-archive verify`: IDs, checksums, dates, playback positions, integrity |
+| Before a bulk change | `conversation-archive export <path>` |
+| New recordings | `conversation-archive scan`, then `conversation-archive process` (add `--speaking` if you use it) |
+| After theme extraction or item corrections | `conversation-archive group-themes` |
+| Now and then | `conversation-archive verify`: IDs, checksums, dates, playback positions, integrity |
 | After changing code | `uv run python -m unittest discover -s tests` |
 | Before sharing code or a package | Follow [RELEASE.md](RELEASE.md) |
 
@@ -52,13 +54,13 @@ Reload the model every few hours in a long run. LM Studio's prompt cache grows u
 
 ## Processing from the explorer
 
-**Add & process → Process** starts `conversation-archive process --job ID` as a detached child of the server; its output goes to `process-latest.log` in the data folder, and its steps to the `job` table. A job whose process has died is marked failed the next time the page loads. Transcription needs MLX Whisper (installed by `uv sync` on Apple Silicon) and FFmpeg; the Whisper weights are read from the Hugging Face cache.
+**Add & process → Process** starts `conversation-archive process --job ID` as a detached child of the server; its output goes to `process-latest.log` in the data folder, and its steps to the `job` table. A job whose process has died is marked failed the next time the page loads. Transcription needs MLX Whisper (installed with the app on Apple Silicon) and FFmpeg; the Whisper weights are read from the Hugging Face cache.
 
 If transcription or the search index fails, for example because a model cannot be downloaded, that step is marked failed and the later stages still run. The log opens by itself and names the reason.
 
 ## Transcription
 
-`uv run conversation-archive transcribe` (or **Process**) writes `.json`, `.srt` and `.txt` next to each video that has no transcript. It never replaces one.
+`conversation-archive transcribe` (or **Process**) writes `.json`, `.srt` and `.txt` next to each video that has no transcript. It never replaces one.
 
 | Situation | What happens |
 |---|---|
@@ -77,7 +79,7 @@ If transcription or the search index fails, for example because a model cannot b
 
 - **Model revision** `llm-facts-v1-google-gemma-4-12b-qat` holds the cached raw responses (`extraction_chunk.response`). Extraction writes here using validator v1, so cached output stays comparable.
 - **Claim revision** `llm-facts-v1-google-gemma-4-12b-qat-valv1.1` is what answers read. `conversation-archive revalidate` re-derives it from the cache with the latest validator (`LATEST_VALIDATOR` in `extract.py`). It is incremental and makes no model calls. Once a newer revision exists, extraction no longer reactivates the model revision; new chunks become visible after the next `revalidate`, which the pipeline runs.
-- To change validation rules, add them to `convert(..., validator=…)` behind a new version and bump `LATEST_VALIDATOR`, then run `uv run conversation-archive revalidate`. Older claims stay stored, and corrections follow by `claim_key`.
+- To change validation rules, add them to `convert(..., validator=…)` behind a new version and bump `LATEST_VALIDATOR`, then run `conversation-archive revalidate`. Older claims stay stored, and corrections follow by `claim_key`.
 - `conversation-archive rederive SOURCE TARGET` does the same between named revisions.
 
 ## Resuming and reprocessing
@@ -94,10 +96,10 @@ Expect roughly 150 KB of database for each recording of a few minutes, model res
 
 ## Backup and recovery
 
-- Snapshot: `uv run conversation-archive export <path>` (SQLite online backup, mode 600). Take one before every migration, regrouping or other bulk change, and keep a note of its SHA-256.
+- Snapshot: `conversation-archive export <path>` (SQLite online backup, mode 600). Take one before every migration, regrouping or other bulk change, and keep a note of its SHA-256.
 - Check a snapshot: open it and run `PRAGMA integrity_check` and `PRAGMA foreign_key_check`.
 - Restore: stop `conversation-archive serve`, and any `extract-llm` run, then copy the snapshot to `archive.sqlite`. A snapshot from before a migration is upgraded the next time any `conversation-archive` command opens it. Remove stale `archive.sqlite-wal` and `-shm` files only after the processes have stopped.
-- Integrity: `uv run conversation-archive verify` (also checks `PRAGMA quick_check` and foreign keys).
+- Integrity: `conversation-archive verify` (also checks `PRAGMA quick_check` and foreign keys).
 
 ## Retention and deletion
 
@@ -115,7 +117,7 @@ Expect roughly 150 KB of database for each recording of a few minutes, model res
 
 ## Upgrading from Marco Polo Life Archive
 
-Run `uv sync`. Your archive, `participants.json`, corrections, cached model results and saved views keep working. What changes:
+Install the new version. Your archive, `participants.json`, corrections, cached model results and saved views keep working. What changes:
 
 - The command is `conversation-archive` instead of `marco`, and the Python package is `conversation_archive` instead of `marco_archive`. Update your own scripts.
 - Launch agents you installed for the idle scheduler still name the old module and would fail. Remove them (`launchctl bootout`, then delete the two `local.marco-archive.*.plist` files), or change `marco_archive.cli` to `conversation_archive.cli` in the scheduler's file.

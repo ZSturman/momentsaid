@@ -12,40 +12,48 @@ Search and explore a personal library of recorded video messages on your own Mac
 
 ## Install
 
-| You need | |
-|---|---|
-| A Mac with Apple Silicon | Tested on macOS 27.3. On an Intel Mac, transcription is not available. Linux and Windows are not supported |
-| Python 3.12 or later, [uv](https://docs.astral.sh/uv/) and FFmpeg | `brew install uv ffmpeg`. uv installs Python if it is missing |
-| About 3 GB of disk space | 1.1 GB for the environment, 1.6 GB for Whisper (downloaded the first time you transcribe) and 30 MB for the search model |
-| 8 GB of memory, better 16 GB | Transcription uses 3 to 4.5 GB while it runs |
+You need a Mac with Apple Silicon and [Homebrew](https://brew.sh). In Terminal:
 
 ```sh
-git clone https://github.com/ZSturman/conversation-archive.git
-cd conversation-archive
-uv sync
-uv run conversation-archive --help
+brew install uv ffmpeg
+uv tool install --python 3.12 https://github.com/ZSturman/conversation-archive/releases/download/v0.2.0/conversation_archive-0.2.0-py3-none-any.whl
+uv tool update-shell        # once; then open a new Terminal window
 ```
 
-[LM Studio](https://lmstudio.ai) is optional and only used to extract facts and themes.
+| It needs | |
+|---|---|
+| macOS on Apple Silicon | Tested on one Mac with macOS 27.3. On an Intel Mac, transcription is not available. Linux and Windows are not supported |
+| About 3 GB of disk space | 1.2 GB for the program and its Python, 1.6 GB for Whisper (downloaded the first time you transcribe) and 30 MB for the search model |
+| 8 GB of memory, better 16 GB | Transcription uses 3 to 4.5 GB while it runs |
+
+To update, run the install command of the new version with `--force`. To uninstall: `uv tool uninstall conversation-archive`. Your archive and recordings stay where they are; see [Your data](#your-data).
 
 ## Try it with invented recordings
 
 ```sh
-uv run python examples/make_demo.py ~/conversation-archive-demo
+export CONVERSATION_ARCHIVE_DATA=~/demo-data        # in this window, keep the demo apart from your own archive
+conversation-archive make-demo ~/demo
+conversation-archive process ~/demo --no-model --speaking
+conversation-archive serve --open
 ```
 
-This makes 13 short video messages between three people who do not exist and prints the commands that import them, kept apart from your own archive. The pictures on this page show that demo.
+This makes 13 short video messages between three people who do not exist, transcribes them and opens the app. The first run downloads Whisper, which takes a few minutes; the demo itself is then done in under a minute. Try "bookbinder story" or "otter". The pictures on this page show this demo. To remove it, delete `~/demo` and `~/demo-data`.
 
-## Import recordings
+## Import your recordings
+
+**From Marco Polo:** open a chat, go to its chat archive, tap ⋮ and choose "Download all Polos in the chat" ([Marco Polo's instructions](https://support.marcopolo.me/article/324-saving-polos-multi-select-and-bulk-export)). Messages from people who restrict saving are not included. Put all downloaded conversation folders in one folder. This was tested with the exports of one account, so check the names and the Timeline after importing.
+
+Open a new Terminal window, so that the demo setting is gone, and run:
 
 ```sh
-uv run conversation-archive ingest "/path/to/your/export"      # 1. register the folder and read existing transcripts
-uv run conversation-archive process --no-model                 # 2. transcribe what has no transcript, then build the index
-uv run conversation-archive participants                       # 3. check who is in the archive and who "I" is
-uv run conversation-archive serve                              # 4. open http://127.0.0.1:8767
+conversation-archive process "/path/to/your/export" --no-model      # import, transcribe and index
+conversation-archive participants                                   # check who is in the archive and who "I" is
+conversation-archive serve --open                                   # open the app: http://127.0.0.1:8767
 ```
 
-Existing transcripts (`.json`, `.srt` or `.txt` next to a video) are always reused. Only videos without one are transcribed, and the new transcript is written next to the video. Transcription runs at roughly 10 to 30 times playback speed on an M5 Pro and uses 3 to 4.5 GB of memory while it works. Every step skips finished work, so repeat `conversation-archive process` whenever you add recordings, or use **Add & process** in the app. `conversation-archive scan` shows what would happen without changing anything.
+Existing transcripts (`.json`, `.srt` or `.txt` next to a video) are always reused. Only videos without one are transcribed, and the new transcript is written next to the video. Transcription runs at roughly 10 to 30 times playback speed on an M5 Pro. You can stop it with Ctrl-C; finished recordings are kept.
+
+When you add recordings, run `conversation-archive process --no-model` again, or use **Add & process** in the app. Finished work is skipped. `conversation-archive scan` shows what would happen without changing anything. Each archive reads one folder; `CONVERSATION_ARCHIVE_DATA` chooses another archive.
 
 ### File names
 
@@ -62,7 +70,7 @@ Jordan_M_1_of_2/2026-08-05_14-12-23_PDT_Alex_R.mp4
 
 ### Who is in the archive
 
-Names are worked out from the export: the owner is the person who sends to several conversations. If that is wrong, or people are called by other spellings, run `uv run conversation-archive participants --save` and edit `participants.json` in the data folder:
+Names are worked out from the export: the owner is the person who sends to several conversations. If that is wrong, or people are called by other spellings, run `conversation-archive participants --save` and edit `participants.json` in the data folder:
 
 ```json
 {"owner": "Alex R",
@@ -93,16 +101,16 @@ Set the owner before extracting facts or themes. The owner's name is part of the
 Search, topics, animals and subjects need no language model. Facts (jobs, places, events, beliefs) and themes come from a local model and are interpretations: the quote beside them is always the transcript. Measured accuracy is in [docs/EVALUATION.md](docs/EVALUATION.md).
 
 ```sh
-uv run conversation-archive query "Where did Jordan work in 2024?" --brief
-uv run conversation-archive query '"on my way to work"' --exact
-uv run conversation-archive exclude person Jordan          # hide someone everywhere; --restore brings them back
+conversation-archive query "Where did Jordan work in 2024?" --brief
+conversation-archive query '"on my way to work"' --exact
+conversation-archive exclude person Jordan          # hide someone everywhere; --restore brings them back
 ```
 
 ## Speaking style (optional)
 
 ```sh
-uv run conversation-archive speaking-style                 # about an hour of video per second; no model
-uv run conversation-archive speaking-summary --speaker Alex
+conversation-archive speaking-style                 # about an hour of video per second; no model
+conversation-archive speaking-summary --speaker Alex
 ```
 
 Pauses and loudness are **measured** from the audio. Pace and filler words are **estimates** that depend on Whisper's transcript, and Whisper usually leaves out "um" and "uh". Read [docs/SPEAKING_STYLE.md](docs/SPEAKING_STYLE.md) before drawing conclusions.
@@ -112,19 +120,19 @@ Pauses and loudness are **measured** from the audio. Pace and filler words are *
 The same measurements work on any recording, without an archive:
 
 ```sh
-uv run speech-style audio recording.m4a --transcript recording.txt
-uv run speech-style transcribe "/path/to/folder" --dry-run
+speech-style audio recording.m4a --transcript recording.txt
+speech-style transcribe "/path/to/folder" --dry-run
 ```
 
 ## Facts and themes (optional, local model)
 
-Load the model in LM Studio with one slot per parallel request, then run the passes. Both can be stopped at any time and continue where they left off.
+Install [LM Studio](https://lmstudio.ai), download the model `google/gemma-4-12b-qat` there and start its local server. Load the model with one slot per parallel request, then run the passes. Both can be stopped at any time and continue where they left off.
 
 ```sh
 ~/.lmstudio/bin/lms load google/gemma-4-12b-qat --parallel 8 -c 40960 --ttl 7200 -y
-uv run conversation-archive extract-llm --hours 2
-uv run conversation-archive themes-llm --hours 2
-uv run conversation-archive group-themes
+conversation-archive extract-llm --hours 2
+conversation-archive themes-llm --hours 2
+conversation-archive group-themes
 ```
 
 The model needs about 7 GB of memory and can slow down a 24 GB Mac. See [docs/OPERATIONS.md](docs/OPERATIONS.md).
@@ -134,8 +142,8 @@ The model needs about 7 GB of memory and can slow down a 24 GB Mac. See [docs/OP
 Everything the app creates is in `~/Library/Application Support/Conversation Archive/`, readable only by your user account. It is not encrypted, so turn on FileVault. An archive made while the app was called Marco Polo Life Archive keeps [its old folder](docs/OPERATIONS.md#data-folder).
 
 ```sh
-uv run conversation-archive export ~/Backups/conversation-archive.sqlite   # consistent snapshot
-uv run conversation-archive verify                                  # check the archive against the recordings
+conversation-archive export ~/Backups/conversation-archive.sqlite   # consistent snapshot
+conversation-archive verify                                  # check the archive against the recordings
 ```
 
 An archive holds other people's words as well as your own. Ask them before you share answers, exports or backups.
@@ -145,7 +153,10 @@ An archive holds other people's words as well as your own. Ask them before you s
 - Transcripts contain mistakes. Whisper can invent words in noisy recordings.
 - Everything in a recording is attributed to the person who sent it. Voices are not told apart.
 - Facts and themes are a model's interpretation. Check the recording before relying on them.
-- Only `.mp4` files are imported.
+- Only `.mp4` files are imported, and only Marco Polo's file names give a date and a speaker.
+- Searching by meaning always returns the closest passages, even when nothing really matches. To find only exact words, choose **Exact phrase** under Filters, or use `--exact`.
+- Whisper splits and spells some words its own way ("book binder", "farmer's market"), which exact search will miss.
+- Tested on one Mac, with exports from one Marco Polo account.
 
 More in [known limits](docs/NEXT_STEPS.md).
 
@@ -158,7 +169,11 @@ More in [known limits](docs/NEXT_STEPS.md).
 - [Speaking style](docs/SPEAKING_STYLE.md) and [evaluation](docs/EVALUATION.md)
 - [Release checklist](docs/RELEASE.md) and [distribution audit](docs/DISTRIBUTION_AUDIT.md)
 
+### Work on the code
+
 ```sh
+git clone https://github.com/ZSturman/conversation-archive.git && cd conversation-archive
+uv sync                                              # then put `uv run` before each command
 uv run python -m unittest discover -s tests          # synthetic data only
 git config core.hooksPath ops/hooks                  # refuse private files in commits
 ```

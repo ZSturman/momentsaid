@@ -56,7 +56,7 @@ Run with Whisper large-v3-turbo through the installed package, with network acce
 
 The existing transcript came from the same model, so the first three rows show that the pipeline reproduces it, not that it is right. Synthetic voices are clearer than real ones; expect more errors on real recordings. A clip repeating the same 40 words 25 times made Whisper loop, a known weakness.
 
-The invented demo archive (`examples/make_demo.py`: 13 messages, 3 synthetic voices, 1,216 words; four messages have been reworded since) was processed offline from a clean install in 20 to 30 seconds: 3 words differ, all spelling variants ("root" for "route"), not counting digits written for number words. An earlier version of one message, 30.1 seconds long, got about 130 invented words after the end of the recording. That led to the rule that leaves out text where nothing can have been said ([OPERATIONS.md](OPERATIONS.md#transcription)); with it the clip is transcribed correctly.
+The invented demo archive (`conversation-archive make-demo`: 13 messages, 3 synthetic voices, 1,217 words) was transcribed on 2026-12-29 by a clean install that downloaded Whisper itself: about 10 seconds after the download. One word is wrong ("root" for "route"). Twenty more are spelled differently from the script, such as "book binder" for "bookbinder" and "11" for "eleven". A second run with the network blocked worked as well. An 11-second public recording of a real person (the President Kennedy clip in Whisper's own tests) was transcribed without a mistake. An earlier version of one message, 30.1 seconds long, got about 130 invented words after the end of the recording. That led to the rule that leaves out text where nothing can have been said ([OPERATIONS.md](OPERATIONS.md#transcription)); with it the clip is transcribed correctly.
 
 ## Rules, links and conflicts
 
@@ -76,7 +76,7 @@ All transcript checksums and 60 sampled videos matched, and every declared time 
 ## Repeat it
 
 ```sh
-uv run conversation-archive verify --mp4-sample 60
-uv run conversation-archive demo --output "$HOME/demo-report.json"
-uv run conversation-archive evaluate-labels LABELS.json
+conversation-archive verify --mp4-sample 60
+conversation-archive demo --output "$HOME/demo-report.json"
+conversation-archive evaluate-labels LABELS.json
 ```

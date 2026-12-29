@@ -1,4 +1,5 @@
 from contextlib import closing
+from importlib.metadata import version
 from pathlib import Path
 import argparse
 import json
@@ -7,7 +8,7 @@ import sys
 import time
 
 from .db import DATA, connect, migrate, setting, status
-from .ingest import ingest, verify_media
+from .ingest import ingest, register, verify_media
 
 
 def announce(message):
@@ -23,8 +24,22 @@ def manifest_ids(path):
     return [item if isinstance(item, str) else item["recording_id"] for item in items], items
 
 
+START = """Conversation Archive: search your own recorded video messages on this Mac.
+
+  conversation-archive make-demo ~/demo                 make invented recordings to try the app with
+  conversation-archive process "/path/to/your/export" --no-model
+                                                        import the folder, transcribe and index it
+  conversation-archive serve --open                     open the app in your browser
+
+Originals are only read. All commands: conversation-archive --help"""
+
+
 def main():
+    if len(sys.argv) == 1:
+        print(START)
+        return
     parser = argparse.ArgumentParser(prog="conversation-archive", description="Search a private video conversation archive")
+    parser.add_argument("--version", action="version", version=f"conversation-archive {version('conversation-archive')}")
     parser.add_argument("--db", type=Path, default=DATA / "archive.sqlite")
     commands = parser.add_subparsers(dest="command", required=True)
 
@@ -95,6 +110,7 @@ def main():
     fix.add_argument("--reason", required=True)
     fix.add_argument("--updated", type=json.loads, help='JSON, e.g. \'{"title":"..."}\' or \'{"to":"ITEM_KEY"}\'')
     process = commands.add_parser("process", help="Transcribe and index new or changed recordings, then refresh every stage")
+    process.add_argument("root", type=Path, nargs="?", metavar="FOLDER", help="Your recordings; needed only the first time")
     process.add_argument("--no-transcribe", action="store_true")
     process.add_argument("--no-model", action="store_true", help="Skip local-model stages (extraction, themes, reconcile)")
     process.add_argument("--job", help="Job id to report progress to (used by the explorer)")
@@ -167,7 +183,9 @@ def main():
     evaluation.add_argument("cases", type=Path)
     labels = commands.add_parser("evaluate-labels", help="Score extraction against reviewed labels")
     labels.add_argument("labels", type=Path)
-    demo = commands.add_parser("demo", help="Run the demonstration queries and write a report")
+    make = commands.add_parser("make-demo", help="Make a folder of invented recordings to try the app with")
+    make.add_argument("folder", type=Path)
+    demo = commands.add_parser("demo", help="Run example questions against your archive and write a report")
     demo.add_argument("--output", type=Path)
     export = commands.add_parser("export")
     export.add_argument("destination", type=Path)
@@ -175,8 +193,13 @@ def main():
     clean.add_argument("stage", choices=["semantic", "relations"])
     serve = commands.add_parser("serve")
     serve.add_argument("--port", type=int, default=8767)
+    serve.add_argument("--open", action="store_true", help="Open the page in your browser")
     args = parser.parse_args()
     try:
+        if args.command == "make-demo":
+            from .make_demo import make_demo
+            print(make_demo(args.folder))
+            return
         migrate(args.db)
         if args.command == "scheduler":
             from . import scheduler
@@ -197,7 +220,7 @@ def main():
             return
         if args.command == "serve":
             from .server import serve
-            serve(args.db, args.port)
+            serve(args.db, args.port, args.open)
             return
         with closing(connect(args.db)) as db:
             result = run(db, args)
@@ -314,6 +337,8 @@ def run(db, args):
         return summary(db, {"speaker": args.speaker, "thread": args.thread, "start": args.start, "end": args.end})
     if command == "process":
         from .pipeline import process
+        if args.root:
+            register(db, args.root)
         return process(db, args.db.expanduser().resolve(), announce, transcribe=not args.no_transcribe,
                        use_model=not args.no_model, speaking=args.speaking, job=args.job)
     if command == "analytics":
@@ -394,7 +419,7 @@ def run(db, args):
     if command == "verify-media":
         root = setting(db, "source_root")
         if not root:
-            raise ValueError('No recordings have been added yet. In Terminal, run: conversation-archive ingest "/path/to/your/folder"')
+            raise ValueError('No recordings have been added yet. In Terminal, run: conversation-archive process "/path/to/your/folder" --no-model')
         return verify_media(db, Path(root), announce, limit=args.limit)
     result = status(db)
     if getattr(args, "recordings", False):

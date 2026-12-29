@@ -1,14 +1,12 @@
-"""Make a small folder of invented video messages to try the app with.
-
-    uv run python examples/make_demo.py ~/conversation-archive-demo
+"""Make a small folder of invented video messages to try the app with: conversation-archive make-demo FOLDER
 
 Every person, place and event is made up. The voices are the ones built into macOS and the picture is a plain color, so
 the files can be shown in public. Needs macOS (`say`) and FFmpeg. Nothing outside the folder you name is touched.
 """
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import shutil
 import subprocess
-import sys
 
 VOICES = {"Alex_R": ("Samantha", "0x3d5a80"), "Jordan_M": ("Daniel", "0x81667a"), "Sam_K": ("Karen", "0x588157")}
 # (conversation, date and time, zone, sender, words)
@@ -94,12 +92,14 @@ MESSAGES = [
 ]
 
 
-def main():
-    if len(sys.argv) != 2 or sys.argv[1].startswith("-"):
-        sys.exit(__doc__)
-    root = Path(sys.argv[1]).expanduser().resolve()
+def make_demo(folder):
+    for tool, fix in (("say", "It is part of macOS"), ("ffmpeg", "Install it with: brew install ffmpeg"),
+                      ("ffprobe", "Install it with: brew install ffmpeg")):
+        if not shutil.which(tool):
+            raise ValueError(f"The demo needs {tool}, which was not found. {fix}.")
+    root = Path(folder).expanduser().resolve()
     if root.exists() and any(root.iterdir()):
-        sys.exit(f"{root} already has files in it. Choose a new or empty folder.")
+        raise ValueError(f"{root} already has files in it. Choose a new or empty folder.")
     for thread, stamp, zone, sender, words in MESSAGES:
         voice, color = VOICES[sender]
         folder = root / f"{thread}_1_of_1"
@@ -112,10 +112,6 @@ def main():
             subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", f"color={color}:s=360x640:r=10", "-i", speech,
                             "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-map_metadata", "-1", "-t", length,
                             folder / f"{stamp}_{zone}_{sender}.mp4"], check=True)
-    print(f'{len(MESSAGES)} invented recordings are in {root}\n\nNext:\n'
-          f'  export CONVERSATION_ARCHIVE_DATA="{root}-data"    # keeps the demo apart from your own archive\n'
-          f'  uv run conversation-archive ingest "{root}"\n  uv run conversation-archive process --no-model --speaking\n  uv run conversation-archive serve')
-
-
-if __name__ == "__main__":
-    main()
+    return (f'{len(MESSAGES)} invented recordings are in {root}\n\nNext:\n'
+            f'  export CONVERSATION_ARCHIVE_DATA="{root}-data"    # keeps the demo apart from your own archive\n'
+            f'  conversation-archive process "{root}" --no-model --speaking\n  conversation-archive serve --open')

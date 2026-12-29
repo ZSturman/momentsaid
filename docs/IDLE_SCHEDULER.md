@@ -32,7 +32,7 @@ If LM Studio is unreachable (16 consecutive connection failures), extraction sto
 ```sh
 cat "$DATA"/extraction-pipeline.json
 tail -f ~/Library/Logs/BetterWorkspace/conversation-archive-extraction/pipeline-*.log
-uv run conversation-archive extraction-status        # chunks, failures, rate over the last hour, estimated hours left
+conversation-archive extraction-status        # chunks, failures, rate over the last hour, estimated hours left
 launchctl print gui/$(id -u)/local.conversation-archive.extraction | grep -E 'state|pid|last exit'
 ~/.lmstudio/bin/lms ps                # GENERATING while it works
 sysctl vm.swapusage                   # swap nearly full plus few chunks in the last hour means memory thrashing
@@ -85,10 +85,10 @@ A manual run ignores keyboard and mouse input, busy agents and display-awake app
 **Ownership.** The private instance name means requests can never make LM Studio load Gemma on demand, and the scheduler unloads only `conversation-archive-themes` (or `conversation-archive-themes:N`). BetterWorkspace's AgentMonitor skips instances leased by another app and honors holds. Unknown apps' models are never unloaded automatically: they make the scheduler wait, and during Start Now you are offered an Eject button for any that no other app has leased.
 
 ```sh
-uv run conversation-archive scheduler status
-uv run conversation-archive scheduler pause | resume | start-now | enable | disable | skip-session
-uv run conversation-archive scheduler not-yet --minutes 90
-uv run conversation-archive scheduler set --idle-minutes 15 --countdown-minutes 3
+conversation-archive scheduler status
+conversation-archive scheduler pause | resume | start-now | enable | disable | skip-session
+conversation-archive scheduler not-yet --minutes 90
+conversation-archive scheduler set --idle-minutes 15 --countdown-minutes 3
 launchctl bootout gui/$(id -u)/local.conversation-archive.scheduler      # remove until next login
 launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.conversation-archive.scheduler.plist
 ```

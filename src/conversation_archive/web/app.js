@@ -216,7 +216,9 @@ async function search() {
     const panel = node("div", undefined, "summary");
     const status = result.status;
     panel.append(node("div", undefined, "status-line"));
-    panel.firstChild.append(badge(status, status === "supported" ? "ok" : status === "unknown" ? "unknown" : status === "contradicted" ? "bad" : "partial"),
+    const quotesOnly = !result.structured && !result.synthesis && result.evidence.length > 0;
+    if (quotesOnly) panel.firstChild.append(badge("search results", "ok"));
+    else panel.firstChild.append(badge(status, status === "supported" ? "ok" : status === "unknown" ? "unknown" : status === "contradicted" ? "bad" : "partial"),
       node("span", result.confidence > 0 ? " Provisional support " + Number(result.confidence).toFixed(2) : " No supported conclusion", "meta"));
     panel.append(node("p", result.synthesis || result.answer, "answer"));
     if (result.confidence_basis) panel.append(node("p", result.confidence_basis, "meta"));
@@ -507,8 +509,7 @@ function firstSteps() {
   card.append(node("h2", "Start your archive"), node("p", "Nothing has been added yet. The app reads a folder of videos and never changes, moves or deletes them.", "meta"), steps);
   for (const [text, command] of [
     ["Put your Marco Polo export, or your own dated video recordings, in one folder.", ""],
-    ["In Terminal, tell the app where the folder is:", 'conversation-archive ingest "/path/to/your/folder"'],
-    ["Transcribe recordings that have no transcript, and build the search index:", "conversation-archive process --no-model"],
+    ["In Terminal, import the folder. This also transcribes recordings that have no transcript, and builds the search index:", 'conversation-archive process "/path/to/your/folder" --no-model'],
     ["Check who is in the archive, and who “I” is:", "conversation-archive participants"]]) {
     const step = node("li", text);
     if (command) step.append(node("pre", command));

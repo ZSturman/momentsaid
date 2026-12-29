@@ -10,11 +10,10 @@
 - **Subjects** match keywords and favor finding too much over too little.
 - **Activity counts** by rule need explicit wording such as "I'm driving to work".
 - **Names**: spelling variants are merged only for participants, through `aliases`. Two other people who share a name are not told apart.
+- **Search by meaning** always returns the closest passages, even when nothing really matches.
+- **Exports**: the reader was built from the exports of one Marco Polo account. Marco Polo can change its format at any time.
+- **Hardware**: developed and tested on one Mac (M5 Pro, 24 GB, macOS 27.3). Clean installs were tested in an empty home folder on that Mac, not on another one.
 - **Speaking style**: see [SPEAKING_STYLE.md](SPEAKING_STYLE.md).
-
-## Before a public release
-
-The blockers and their order are in [DISTRIBUTION_AUDIT.md](DISTRIBUTION_AUDIT.md).
 
 ## Improvements, most valuable first
 

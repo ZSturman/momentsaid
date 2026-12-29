@@ -18,7 +18,7 @@ Everything the app creates is in one [data folder](OPERATIONS.md#data-folder), r
 
 | When | Contacts | Sends |
 |---|---|---|
-| Installing | PyPI, through uv | Package names |
+| Installing | GitHub, PyPI and Homebrew, through uv and brew. uv may download Python from GitHub | Package names |
 | First search index | Hugging Face | A request for the search model (about 30 MB) |
 | First transcription | Hugging Face | A request for the Whisper model (about 1.6 GB) |
 
@@ -40,4 +40,4 @@ An archive holds other people's words. Laws about recording and keeping conversa
 
 ## Reporting a problem
 
-Never attach recordings, transcripts, databases or logs to a public issue. Reproduce the problem with the invented demo archive (`examples/make_demo.py`) if you can.
+Never attach recordings, transcripts, databases or logs to a public issue. Reproduce the problem with the invented demo archive (`conversation-archive make-demo`) if you can.

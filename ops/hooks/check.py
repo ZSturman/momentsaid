@@ -30,7 +30,7 @@ PATTERNS = {
 }
 AUTHOR = {"LICENSE", "pyproject.toml", "PKG-INFO"}  # These name the author, who may also be a participant.
 LIMIT = 1_000_000
-SCREENSHOT = re.compile(r"^docs/images/[\w-]+\.png$")  # Only pictures of the invented demo archive (examples/make_demo.py).
+SCREENSHOT = re.compile(r"^docs/images/[\w-]+\.png$")  # Only pictures of the invented demo archive (make_demo.py).
 
 
 def git(*args):

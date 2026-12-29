@@ -24,5 +24,5 @@ Rules:
 - Validate changes with the smallest applicable test before expanding to the full dataset.
 - Document command and schema changes.
 - Before a commit or build, run `uv run python ops/privacy_scan.py src tests docs README.md` and read the matches. The hooks in `ops/hooks` refuse private files and all pushes (`git config core.hooksPath ops/hooks`); never bypass them. Release steps: `docs/RELEASE.md`.
-- Examples, screenshots and demonstrations use only the invented archive made by `examples/make_demo.py`.
+- Examples, screenshots and demonstrations use only the invented archive made by `conversation-archive make-demo`.
 - Marco Polo is a supported import source, not a partner: never imply a connection.

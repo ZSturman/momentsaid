@@ -16,6 +16,7 @@ from zoneinfo import ZoneInfo
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -42,7 +43,7 @@ UPLOAD_KINDS = {".mp4", ".json", ".srt", ".txt"}
 def source_root(db):
     root = setting(db, "source_root")
     if not root:
-        raise ValueError('No recordings have been added yet. In Terminal, run: conversation-archive ingest "/path/to/your/folder"')
+        raise ValueError('No recordings have been added yet. In Terminal, run: conversation-archive process "/path/to/your/folder" --no-model')
     return Path(root).resolve()
 
 
@@ -96,10 +97,13 @@ def scan(db):
 def transcriber_status():
     try:
         import mlx_whisper  # noqa: F401
+        if not shutil.which("ffmpeg"):
+            return {"available": False, "model": WHISPER_MODEL,
+                    "note": "Transcription needs FFmpeg. Install it with: brew install ffmpeg"}
         return {"available": True, "model": WHISPER_MODEL}
     except ImportError:
         return {"available": False, "model": WHISPER_MODEL,
-                "note": "Install the project dependencies with uv sync (MLX Whisper needs Apple Silicon)"}
+                "note": "MLX Whisper is not installed. Transcription needs a Mac with Apple Silicon"}
 
 
 def model_server_status():
@@ -298,7 +302,8 @@ def process(db, db_path, announce, *, transcribe=True, use_model=True, speaking=
         server = model_server_status()
         reason = ("model stages turned off" if not use_model else
                   "no new recordings" if not fresh else
-                  None if server["reachable"] else server["note"])
+                  server["note"] if not server["reachable"] else
+                  None if server["model_available"] else f"{server['model']} is not installed in LM Studio")
         extracted = tracker.step("Model extraction of facts", extract, db, tracker.log, model=DEFAULT_MODEL, ids=fresh, workers=4,
                                  order="chronological", skip=reason)
         if extracted and extracted.get("chunks"):
@@ -314,6 +319,8 @@ def process(db, db_path, announce, *, transcribe=True, use_model=True, speaking=
                      skip=reason or (None if extracted and extracted.get("chunks") else "no new facts"))
         tracker.step("Group themes", group_items, db, tracker.log)
         tracker.save("complete")
+        if not job:
+            announce("Finished. Open the app with: conversation-archive serve --open")
         return {"new_or_changed": len(fresh), "steps": tracker.steps}
     except Exception:
         tracker.lines.append(traceback.format_exc(limit=4))

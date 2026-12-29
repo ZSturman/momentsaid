@@ -237,19 +237,28 @@ def update_recording(db, root, key, rid, sources):
     return True
 
 
-def ingest(db, root, announce):
-    root = Path(root).expanduser().resolve(strict=True)
+def register(db, root):
+    """Remember the archive's folder, once. Returns the folder and the recordings found in it."""
+    root = Path(root).expanduser().resolve()
+    if not root.is_dir():
+        raise ValueError(f"There is no folder at {root}")
     groups = discover(root)
     if not groups:
-        raise ValueError("No source recordings found")
+        raise ValueError(f"No .mp4 recordings or transcripts were found in {root}")
     prior = db.execute("SELECT value FROM settings WHERE key='source_root'").fetchone()
     if prior and Path(prior["value"]) != root:
-        raise ValueError("Use this database with its original source root")
+        raise ValueError(f"This archive reads {prior['value']}. Keep each folder in an archive of its own: set "
+                         "CONVERSATION_ARCHIVE_DATA to another data folder first")
+    with db:
+        db.execute("INSERT OR IGNORE INTO settings VALUES('source_root',?)", (str(root),))
+    return root, groups
+
+
+def ingest(db, root, announce):
+    root, groups = register(db, root)
     aliases = canonical_groups(groups, indexed(db))
     counts = Counter()
     seen = set()
-    with db:
-        db.execute("INSERT OR IGNORE INTO settings VALUES('source_root',?)", (str(root),))
     for i, (key, assets) in enumerate(sorted(groups.items()), 1):
         if key in aliases:
             continue

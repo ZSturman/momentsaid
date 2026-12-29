@@ -1,6 +1,6 @@
 # Third-party software
 
-Conversation Archive is released under the [MIT license](../LICENSE). It contains no third-party code. Its dependencies are installed separately by uv or pip under their own licences, all of which allow use with an MIT project. Checked 2026-12-28 against the installed versions in `uv.lock`.
+Conversation Archive is released under the [MIT license](../LICENSE). It contains no third-party code. Its dependencies are installed separately by uv or pip under their own licences, all of which allow use with an MIT project. Checked 2026-12-29 against the installed versions in `uv.lock`.
 
 | Licence | Packages |
 |---|---|

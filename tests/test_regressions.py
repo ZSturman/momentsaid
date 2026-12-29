@@ -276,7 +276,11 @@ class ParticipantTests(Fixture):
         self.assertEqual(make_plan("Where did I work?").people, ["Alex"])
         profile = person_profile(self.db, "Riley")
         self.assertIn("only Alex's side", profile["coverage_note"])
-        questions = example_questions(self.db)
+        run_rules(self.db, quiet)
+        run_lexicon(self.db, quiet)
+        self.assertNotIn("Where did", " ".join(example_questions(self.db)))  # Jobs need facts from a model.
+        with mock.patch("conversation_archive.evaluate.has_facts", return_value=True):
+            questions = example_questions(self.db)
         self.assertIn("Where did Jordan work in 2024?", questions)
         self.assertNotIn("{", " ".join(questions))
 

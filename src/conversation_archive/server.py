@@ -4,10 +4,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
+import errno
 import json
 import re
 import sys
 import traceback
+import webbrowser
 
 from .db import connect, recording_stages, setting, status
 from .query import answer, make_plan, scope
@@ -122,7 +124,7 @@ def library(db):
                 AND revision=(SELECT value FROM settings WHERE key='lexicon_revision')""").fetchone()[0]}
 
 
-def serve(db_path, port):
+def serve(db_path, port, open_page=False):
     allowed_hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
 
     class Handler(BaseHTTPRequestHandler):
@@ -377,8 +379,18 @@ def serve(db_path, port):
             except Exception as error:
                 self.unexpected(error)
 
-    with ThreadingHTTPServer(("127.0.0.1", port), Handler) as server:
-        print(f"Conversation Archive · http://127.0.0.1:{server.server_port}", flush=True)
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    except OSError as error:
+        if error.errno != errno.EADDRINUSE:
+            raise
+        raise ValueError(f"Port {port} is in use. The app may already be running at http://127.0.0.1:{port}. "
+                         f"Otherwise choose another port: conversation-archive serve --port {port + 1}") from None
+    with server:
+        address = f"http://127.0.0.1:{server.server_port}"
+        print(f"Conversation Archive · {address} · Ctrl-C stops it", flush=True)
+        if open_page:
+            webbrowser.open(address)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

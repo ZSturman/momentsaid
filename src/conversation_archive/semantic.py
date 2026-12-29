@@ -39,7 +39,7 @@ def load_model(directory):
     try:
         from model2vec import StaticModel
     except ImportError as error:
-        raise ValueError("Install the project dependencies with uv sync") from error
+        raise ValueError("model2vec is missing. Install Conversation Archive again") from error
     return StaticModel.from_pretrained(Path(directory))
 
 

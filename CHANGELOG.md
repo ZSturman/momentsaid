@@ -20,8 +20,11 @@ The first version prepared for other people. The app was called Marco Polo Life 
 
 - New name: the command is `conversation-archive`, the package `conversation_archive`. Existing archives keep working where they are: [upgrading](docs/OPERATIONS.md#upgrading-from-marco-polo-life-archive).
 - MIT license.
-- An invented demo archive to try the app with: `examples/make_demo.py`.
+- An invented demo archive to try the app with: `conversation-archive make-demo ~/demo`.
 - `CONVERSATION_ARCHIVE_DATA` chooses another data folder.
+- Installs with one command, without the source code.
+- `conversation-archive process FOLDER` imports, transcribes and indexes in one step. `serve --open` opens the browser.
+- Suggested questions can be answered before any model has run, and errors say how to fix the problem.
 
 **Fixed**
 
@@ -36,6 +39,8 @@ The first version prepared for other people. The app was called Marco Polo Life 
 
 - Only `.mp4` files are imported, and only Marco Polo's file names give a date and a speaker.
 - Everything in a recording is attributed to its sender. Voices are not told apart.
+- Exports from one Marco Polo account were tested.
 - Transcripts contain mistakes, and noisy recordings can contain invented words.
 - Developed and tested on one Apple Silicon Mac. Linux and Windows are not supported.
-- Setup needs Terminal, uv and FFmpeg.
+- Setup needs Terminal, Homebrew, uv and FFmpeg.
+- Search by meaning always returns the closest passages, even when nothing really matches.

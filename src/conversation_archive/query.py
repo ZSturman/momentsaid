@@ -214,9 +214,9 @@ def answer(db, plan, *, limit=12, synthesize=False):
         "evidence": passages, "structured": structured,
         "status": "unknown",
         "confidence": 0.0,
-        "confidence_basis": "Candidate passages provide source evidence for review. There is no verified structured answer.",
-        "answer": (f"Retrieved {len(passages)} transcript passages for review. "
-                   "The excerpts below are direct transcript evidence." if passages else
+        "confidence_basis": "These are quotes from the transcripts. No conclusion is drawn from them.",
+        "answer": ("The closest passage in the transcripts is quoted below." if len(passages) == 1 else
+                   f"The {len(passages)} closest passages in the transcripts are quoted below, best match first." if passages else
                    "Insufficient transcript evidence in the searched scope."),
     }
     if structured:

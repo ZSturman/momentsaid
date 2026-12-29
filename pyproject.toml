@@ -43,5 +43,5 @@ packages = ["src/conversation_archive", "src/speech_style"]
 
 [tool.hatch.build.targets.sdist]
 # Named explicitly, so that new documents and folders are never packed by accident.
-only-include = ["src", "tests", "README.md", "LICENSE", "CHANGELOG.md", "examples/make_demo.py", "docs/PRIVACY.md", "docs/THIRD_PARTY.md", "docs/ARCHITECTURE.md", "docs/DISTRIBUTION_AUDIT.md", "docs/EVALUATION.md", "docs/IDLE_SCHEDULER.md",
+only-include = ["src", "tests", "README.md", "LICENSE", "CHANGELOG.md", "docs/PRIVACY.md", "docs/THIRD_PARTY.md", "docs/ARCHITECTURE.md", "docs/DISTRIBUTION_AUDIT.md", "docs/EVALUATION.md", "docs/IDLE_SCHEDULER.md",
                 "docs/NEXT_STEPS.md", "docs/OPERATIONS.md", "docs/RELEASE.md", "docs/SCHEMA.md", "docs/SPEAKING_STYLE.md", "docs/STATUS.md", "pyproject.toml"]

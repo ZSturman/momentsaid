@@ -527,10 +527,12 @@ def activity_count(db, plan):
         activity, activity.replace("_", " "))
     driving = sum(1 for items in confirmed.values() if any(
         "driv" in f"{row['predicate']} {row['description']} {row['quote']}".casefold() for row in items))
-    text = (f"{len(confirmed)} recordings contain a present-tense first-person statement of {who} {noun} "
-            f"(confirmed), forming about {len(trips)} distinct trips; {len(possible)} more are possible matches.")
-    if activity == "driving_to_work":
-        text += f" {driving} of the confirmed recordings say driving explicitly; the rest say 'on my way to work'."
+    one = len(confirmed) == 1
+    text = (f"{len(confirmed)} {'recording contains' if one else 'recordings contain'} a present-tense first-person statement "
+            f"of {who} {noun} (confirmed), forming about {len(trips)} distinct {'trip' if len(trips) == 1 else 'trips'}; "
+            f"{len(possible)} more {'is a possible match' if len(possible) == 1 else 'are possible matches'}.")
+    if activity == "driving_to_work" and confirmed:
+        text += f" {driving} of {len(confirmed)} confirmed say driving explicitly; any others say 'on my way to work'."
     if topic_breakdown:
         parts = [f"{info['label']}: {info['confirmed_recordings_with_topic']} of the confirmed recordings"
                  for info in topic_breakdown.values()]

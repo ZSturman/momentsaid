@@ -7,15 +7,25 @@
 | Step | Why |
 |---|---|
 | Publish only the `public` branch | The private development history carries a personal email address and first names. `public` starts with one commit and has no older history ([RELEASE.md](RELEASE.md)) |
-| Confirm the name | At least three small GitHub projects are called `conversation-archive`, and one does nearly the same and uses the same command and package name. The name is free on PyPI, npm and Homebrew. No trademark of that exact name was found in a quick search, which is not a legal clearance |
-| Install on another Mac and account | Clean installs were tested, but only on one Mac |
+| Choose the final name | `hansonbros/conversation-archive` has the same title, language and purpose (searchable transcripts of recorded conversations), and several other projects share the name. Changing it is easy now and hard after publication |
+| Install on another Mac | Clean installs were tested in an empty home folder with nothing cached, but only on one Mac. The Fresh Mac workflow does it on GitHub's hardware once the repository is public |
 
 ## What still limits the audience
 
 | Limit | Effect |
 |---|---|
 | Only `.mp4` files, and only Marco Polo's file names give a date and speaker | Few features work for recordings from other sources |
-| Setup needs Terminal, uv, FFmpeg and a 1.1 GB environment | Too much for most people. A signed Mac app would solve it |
+| Setup needs Terminal, Homebrew and a 1.2 GB install | Too much for most people. A signed Mac app would solve it |
+
+## Ways to install
+
+| Way | Decision |
+|---|---|
+| `uv tool install` with the wheel from the release | **Chosen.** One command, no Git or source code, its own Python, clean uninstall |
+| Clone and `uv sync` | Kept for people who work on the code. Uses the exact versions in `uv.lock` |
+| Homebrew formula | Free, but needs a second repository and a formula that lists every dependency. Worth it only if people ask |
+| Install script piped into a shell | Rejected: asks for trust and saves one command |
+| Signed Mac app | Needs a paid Apple developer account and bundling FFmpeg and PyTorch |
 
 ## Personal data
 

@@ -4,6 +4,7 @@ from collections import Counter, defaultdict
 import statistics
 import time
 
+from .answers import label
 from .participants import active, senders
 from .query import answer, make_plan
 
@@ -42,7 +43,28 @@ def questions(db):
             else text.format(**values) for text in DEMONSTRATION]
 
 
+def transcript_questions(db):
+    """Questions this archive can answer from transcripts alone, before a model has read anything."""
+    names, found = active().names, []
+    for row in db.execute("""SELECT r.sender,m.topic,count(DISTINCT r.id) AS n FROM active_topic_mention m
+                             JOIN recording r ON r.id=m.recording_id WHERE r.sender IS NOT NULL AND m.topic<>'other'
+                             GROUP BY 1,2 ORDER BY n DESC,1,2"""):
+        name, subject = names.get(row["sender"], row["sender"]), label(row["topic"])
+        text = f"When did {name} discuss {subject.lower()} most frequently?"
+        if len(found) < 2 and not any(name in other for other in found) and make_plan(text).intent == "topic_frequency":
+            found.append(text)
+    animal = db.execute("""SELECT value FROM active_subject_mention WHERE facet='animal' AND value NOT IN ('animal','pet')
+                           GROUP BY 1 ORDER BY count(DISTINCT recording_id) DESC,1 LIMIT 1""").fetchone()
+    return found + ([animal[0]] if animal else [])
+
+
+def has_facts(db):
+    return bool(db.execute("SELECT 1 FROM active_claim WHERE method='llm' LIMIT 1").fetchone())
+
+
 def example_questions(db):
+    if not has_facts(db):
+        return transcript_questions(db)
     found = questions(db) if active().owner else []
     return [found[i] for i in SUGGESTED if found and found[i]]
 
