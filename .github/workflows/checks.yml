@@ -1,0 +1,57 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  private-content:
+    name: No private content
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Files hold no recordings, transcripts, databases, credentials or addresses
+        run: python3 ops/hooks/check.py --history
+
+  tests:
+    name: Tests and packages (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: uv sync --locked
+      - run: uv run python -m unittest discover -s tests
+      - run: uv build && python3 ops/hooks/check.py --package dist/*
+
+  # Linux is not a supported platform; it only runs the tests that do not depend on macOS. Mac runners use up the free
+  # minutes of a private repository ten times as fast, so they run once the repository is public, where they are free.
+  tests-mac:
+    name: Tests (Mac)
+    if: ${{ !github.event.repository.private }}
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: brew install ffmpeg
+      - run: uv sync --locked
+      - run: uv run python -m unittest discover -s tests

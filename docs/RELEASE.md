@@ -1,0 +1,48 @@
+# Release checklist
+
+The repository is private. Making it public, or uploading to PyPI, needs the owner's decision.
+
+## Check
+
+```sh
+uv run python -m unittest discover -s tests
+python3 ops/hooks/check.py --history public
+uv run python ops/privacy_scan.py src tests docs examples README.md CHANGELOG.md     # read the output
+uv export --all-extras --no-dev --no-emit-project --format requirements-txt > /tmp/req.txt && uvx pip-audit -r /tmp/req.txt --disable-pip
+rm -rf dist && uv build && python3 ops/hooks/check.py --package dist/*
+```
+
+Then install the wheel in an empty environment, make the demo archive (`examples/make_demo.py`), and import, transcribe, search, measure and export it with the network blocked. Do this on another Mac and account before the first release. Screenshots in `docs/images/` may show only the demo archive.
+
+## Update the GitHub repository
+
+Development happens on the local `main`, whose old history is private and must never be pushed. The local `public` branch is what GitHub shows as `main`. Add the current state to it as one new commit:
+
+```sh
+git config user.email                  # must end in @users.noreply.github.com
+git update-ref refs/heads/public "$(git commit-tree 'main^{tree}' -p public -m 'What changed')"
+CONVERSATION_ARCHIVE_ALLOW_PUSH=1 git push origin public:main
+```
+
+The Checks workflow then runs the private-content check, the tests and the package build. Mac tests start once the repository is public, because Mac runners are free only there.
+
+## Make it public
+
+1. Read the repository and the draft release on GitHub as a stranger would.
+2. Install it on another Mac and account by following the README.
+3. Settings → General → Danger Zone → Change visibility.
+4. Run the Checks workflow once more, so that the Mac tests run. Turn on secret scanning with push protection and private vulnerability reporting (Settings → Advanced Security).
+5. Publish the draft release. This creates the tag.
+6. PyPI, if ever wanted: remove the `Private :: Do Not Upload` classifier, build again and upload.
+
+## What guards against publishing by accident
+
+| Guard | Stops |
+|---|---|
+| `.gitignore` | Media, transcripts, databases, keys, `private/`, `Added/`, `participants.json` |
+| `exclude` in `pyproject.toml` | The same files entering a package. The folder lists there override `.gitignore` |
+| `ops/hooks/pre-commit` | Those files even when added with `-f`, pictures outside `docs/images/`, home-folder paths, email addresses, credentials and participants' names, in upper or lower case |
+| `ops/hooks/pre-push` | Every push, unless `CONVERSATION_ARCHIVE_ALLOW_PUSH=1` is set. Even then, any history with a personal email address or with something the commit check refuses |
+| `Private :: Do Not Upload` | PyPI uploads |
+
+The hooks need one command per clone: `git config core.hooksPath ops/hooks`. `--no-verify` skips them.

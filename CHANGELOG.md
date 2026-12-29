@@ -1,0 +1,41 @@
+# Release notes
+
+## 0.2.0 (not yet released)
+
+The first version prepared for other people. The app was called Marco Polo Life Archive while it was a private project.
+
+**What it does**
+
+- Imports a folder of dated video messages without changing it. Marco Polo exports are the supported source.
+- Transcribes recordings that have no transcript, with Whisper on your Mac.
+- Answers questions with the recording, the passage and the moment it was said.
+- Shows a timeline, people, topics, animals and subjects, and combined filters with CSV export.
+- Measures pauses and loudness and estimates pace (optional).
+- Extracts facts and themes with a local model in LM Studio (optional).
+- Works offline after two model downloads.
+
+**Requirements:** macOS, Python 3.12 or later, FFmpeg. Transcription needs Apple Silicon.
+
+**Changed since the private version**
+
+- New name: the command is `conversation-archive`, the package `conversation_archive`. Existing archives keep working where they are: [upgrading](docs/OPERATIONS.md#upgrading-from-marco-polo-life-archive).
+- MIT license.
+- An invented demo archive to try the app with: `examples/make_demo.py`.
+- `CONVERSATION_ARCHIVE_DATA` chooses another data folder.
+
+**Fixed**
+
+- Whisper could add many invented words after the end of a recording that was a moment longer than its 30-second window. Text in the last instant, past the end or over silence is now left out.
+- A repeated video could hide the original together with its corrections.
+- Silent recordings got invented words.
+- A failed model download stopped every later step, and a killed job blocked processing until a restart.
+- Words after a hole in the sound track were timed too early.
+- Only Pacific time zones were recognized.
+
+**Known limits**
+
+- Only `.mp4` files are imported, and only Marco Polo's file names give a date and a speaker.
+- Everything in a recording is attributed to its sender. Voices are not told apart.
+- Transcripts contain mistakes, and noisy recordings can contain invented words.
+- Developed and tested on one Apple Silicon Mac. Linux and Windows are not supported.
+- Setup needs Terminal, uv and FFmpeg.

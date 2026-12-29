@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conversation Archive</title>
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="data:,">
+<script src="/app.js" defer></script>
+<script src="/explore.js" defer></script>
+</head>
+<body>
+<header class="masthead"><div class="header-inner"><span class="brand"><span class="mark" aria-hidden="true">▶</span> Conversation Archive</span><span id="archive-count" class="muted"></span></div></header>
+<main>
+<section class="intro">
+<h1>Search the archive</h1>
+<p>Ask what happened, where, when, and what was said. Every answer links to the recording and the moment it was said.</p>
+<form id="search">
+<label for="question" class="sr-only">Search question</label>
+<div class="search-box"><input id="question" name="q" required maxlength="1000" autocomplete="off" placeholder="Ask a question or type a phrase"><button type="submit">Search</button></div>
+<div class="examples" id="examples" aria-label="Example questions"></div>
+<details class="filters-panel"><summary>Filters</summary>
+<div class="filters">
+<label>Speaker<select name="speaker" id="speakers"><option value="">Any speaker</option></select></label>
+<label>Conversation<select name="thread" id="threads"><option value="">All conversations</option></select></label>
+<label>From<input type="date" name="start"></label>
+<label>Before<input type="date" name="end"></label>
+<label>Dates refer to<select name="axis"><option value="">Automatic</option><option value="recording">When recorded</option><option value="event">When it happened</option><option value="knowledge">Known by</option></select></label>
+<label>Search mode<select name="mode"><option value="hybrid">Questions and topics</option><option value="phrase">Exact phrase</option></select></label>
+<label class="checkbox"><input type="checkbox" name="synthesize" value="1"> Local model summary</label>
+</div>
+</details>
+</form>
+</section>
+<nav aria-label="Archive views"><button id="search-tab" class="tab active" type="button">Search</button><button id="collections-tab" class="tab" type="button">Collections</button><button id="explore-tab" class="tab" type="button">Explore</button><button id="timeline-tab" class="tab" type="button">Timeline</button><button id="people-tab" class="tab" type="button">People</button><button id="analytics-tab" class="tab" type="button">Analytics</button><button id="speaking-tab" class="tab" type="button">Speaking style</button><button id="library-tab" class="tab" type="button">Add &amp; process</button><button id="coverage-tab" class="tab" type="button">Coverage</button></nav>
+<div id="message" role="status" aria-live="polite"></div>
+<div class="layout">
+<section id="content" aria-label="Archive results">
+<p class="empty">Search by question or phrase, or start from the timeline.</p>
+</section>
+<aside id="viewer" class="viewer" aria-label="Source evidence" hidden></aside>
+</div>
+</main>
+</body>
+</html>
