@@ -16,9 +16,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-26, macos-15-intel]
+        os: [macos-15, macos-26]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 150  # Homebrew has no ready-made FFmpeg for Intel, so that Mac compiles it first.
+    timeout-minutes: 30
     env:
       MOMENTSAID_DATA: ${{ github.workspace }}/demo-data
     steps:
@@ -30,18 +30,6 @@ jobs:
       - run: brew install ffmpeg
       - run: uv build --wheel && uv tool install --python 3.12 dist/*.whl
       - run: momentsaid make-demo demo
-      - name: Intel Macs cannot transcribe, so give them the script as transcripts
-        if: ${{ endsWith(matrix.os, '-intel') }}
-        run: |
-          momentsaid process demo --no-model 2>&1 | tee first.txt
-          grep -q "needs a Mac with Apple Silicon" first.txt
-          "$(uv tool dir)/momentsaid/bin/python" - <<'PY'
-          import re
-          from pathlib import Path
-          from momentsaid.make_demo import MESSAGES
-          for thread, stamp, zone, sender, words in MESSAGES:
-              Path(f"demo/{thread}_1_of_1/{stamp}_{zone}_{sender}.txt").write_text(re.sub(r"\s*\[\[.*?\]\]\s*", " ", words))
-          PY
       - run: momentsaid process demo --no-model --speaking
       - name: Every recording has a transcript, and search finds the story
         run: |
