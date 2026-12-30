@@ -39,6 +39,7 @@ The first version prepared for other people. The app was called Marco Polo Life 
 **Known limits**
 
 - Only `.mp4` files are imported, and only Marco Polo's file names give a date and a speaker.
+- A video whose only transcript is a plain `.txt` file can be searched, but it has no times, so it is missing from topics, animals, subjects and activity counts, and an answer can wrongly say 0. `.json` and `.srt` transcripts, and those the app makes, are not affected.
 - Everything in a recording is attributed to its sender. Voices are not told apart.
 - Exports from one Marco Polo account were tested.
 - Transcripts contain mistakes, and noisy recordings can contain invented words.

@@ -154,6 +154,7 @@ An archive holds other people's words as well as your own. Ask them before you s
 - Everything in a recording is attributed to the person who sent it. Voices are not told apart.
 - Facts and themes are a model's interpretation. Check the recording before relying on them.
 - Only `.mp4` files are imported, and only Marco Polo's file names give a date and a speaker.
+- A video whose only transcript is a plain `.txt` file can be searched, but it has no times, so it is missing from topics, animals, subjects and activity counts, and an answer can wrongly say 0. `.json` and `.srt` transcripts, and those the app makes, are not affected.
 - Searching by meaning always returns the closest passages, even when nothing really matches. To find only exact words, choose **Exact phrase** under Filters, or use `--exact`.
 - Whisper splits and spells some words its own way ("book binder", "farmer's market"), which exact search will miss.
 - Tested with English recordings and exports from one Marco Polo account. Large archives have not been tested on Macs with 8 GB of memory. See [what has and has not been tested](docs/STATUS.md#tested).
