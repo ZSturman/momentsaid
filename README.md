@@ -12,8 +12,6 @@
 
 ## Install
 
-> **0.2.0 is not released yet.** Until it is, the download address below does not work. Use `uv tool install --python 3.12 git+https://github.com/ZSturman/momentsaid` as the second command instead.
-
 You need a Mac with Apple Silicon and [Homebrew](https://brew.sh). In Terminal:
 
 ```sh
@@ -24,7 +22,7 @@ uv tool update-shell        # once; then open a new Terminal window
 
 | It needs | |
 |---|---|
-| macOS on Apple Silicon | Tested with macOS 15, 26 and 27. On an Intel Mac, transcription is not available. Linux and Windows are not supported |
+| macOS on Apple Silicon | Tested with macOS 15, 26 and 27, not with macOS 14 or older. On an Intel Mac, transcription is not available and installing has not been tested. Linux and Windows are not supported |
 | About 3 GB of disk space | 1.2 GB for the program and its Python, 1.6 GB for Whisper (downloaded the first time you transcribe) and 30 MB for the search model |
 | 8 GB of memory, better 16 GB | Transcription uses 3 to 4.5 GB while it runs |
 
@@ -158,7 +156,7 @@ An archive holds other people's words as well as your own. Ask them before you s
 - Only `.mp4` files are imported, and only Marco Polo's file names give a date and a speaker.
 - Searching by meaning always returns the closest passages, even when nothing really matches. To find only exact words, choose **Exact phrase** under Filters, or use `--exact`.
 - Whisper splits and spells some words its own way ("book binder", "farmer's market"), which exact search will miss.
-- Tested with exports from one Marco Polo account. See [what has and has not been tested](docs/STATUS.md#tested).
+- Tested with English recordings and exports from one Marco Polo account. Large archives have not been tested on Macs with 8 GB of memory. See [what has and has not been tested](docs/STATUS.md#tested).
 
 More in [known limits](docs/NEXT_STEPS.md).
 

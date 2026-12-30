@@ -28,7 +28,7 @@ The Checks workflow then runs the private-content check, the tests and the packa
 
 ## Publish a release
 
-1. Put the release date in `CHANGELOG.md`, and for 0.2.0 remove the "not released yet" note from the README. Update the `public` branch.
+1. Put the release date in `CHANGELOG.md` and update the version in the README's install command. Update the `public` branch.
 2. Run the **Checks** and **Fresh Mac** workflows and wait for both. Fresh Mac installs the app and transcribes the demo on Macs that have never seen it.
 3. Build the packages from a clean clone of `public`, check them and replace the ones in the draft.
 4. Publish the draft. This creates the tag and makes the download link in the README work.

@@ -1,6 +1,6 @@
 # Distribution audit
 
-2026-12-29, version 0.2.0. **Result: ready to be published as source code for technical users. Not ready as an app for everyone.** The source is public since that day. The release is still a draft.
+2026-12-29, version 0.2.0. **Result: suitable for technical users. Not ready as an app for everyone.** Version 0.2.0 was released on GitHub that day. It is not on PyPI.
 
 ## Conditions
 

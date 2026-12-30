@@ -11,7 +11,7 @@ Updated 2026-12-29 for version 0.2.0. Release notes are in [CHANGELOG.md](../CHA
 | Fact extraction, themes and collections | Working, optional. Needs LM Studio. Themes have not been reviewed by hand |
 | Idle scheduler and menu-bar helper | Optional, built for one Mac, off by default |
 | Recordings that are not from Marco Polo | Limited: `.mp4` only, and no date or speaker unless the file name follows the export layout |
-| Public release | Source is public on GitHub since 2026-12-29. Version 0.2.0 is an unpublished draft: [DISTRIBUTION_AUDIT.md](DISTRIBUTION_AUDIT.md) |
+| Public release | Version 0.2.0 on GitHub, 2026-12-29. Not on PyPI: [DISTRIBUTION_AUDIT.md](DISTRIBUTION_AUDIT.md) |
 
 ## Supported platforms
 

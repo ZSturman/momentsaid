@@ -1,6 +1,6 @@
 # Release notes
 
-## 0.2.0 (not yet released)
+## 0.2.0 (2026-12-29)
 
 The first version prepared for other people. The app was called Marco Polo Life Archive while it was a private project.
 
@@ -42,6 +42,7 @@ The first version prepared for other people. The app was called Marco Polo Life 
 - Everything in a recording is attributed to its sender. Voices are not told apart.
 - Exports from one Marco Polo account were tested.
 - Transcripts contain mistakes, and noisy recordings can contain invented words.
-- Developed on one Apple Silicon Mac; installation, transcription and search also ran on GitHub's Macs with macOS 15 and 26. On an Intel Mac, transcription is not available. Linux and Windows are not supported.
+- Developed on one Apple Silicon Mac; installation, transcription and search also ran on GitHub's Macs with macOS 15 and 26. On an Intel Mac, transcription is not available, and installing the app there has not been tested. Linux and Windows are not supported.
+- Not tested either: macOS 14 and older, recordings in other languages than English, and large archives on Macs with 8 GB of memory.
 - Setup needs Terminal, Homebrew, uv and FFmpeg.
 - Search by meaning always returns the closest passages, even when nothing really matches.
