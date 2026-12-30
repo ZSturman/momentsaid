@@ -109,7 +109,7 @@ def make_demo(folder):
             subprocess.run(["say", "-v", voice, "-r", "150", "-o", speech, words], check=True)
             length = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", speech],
                                     check=True, capture_output=True, text=True).stdout.strip()
-            subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", f"color={color}:s=360x640:r=10", "-i", speech,
+            subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i", f"color={color}:s=360x640:r=10", "-i", speech,
                             "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-map_metadata", "-1", "-t", length,
                             folder / f"{stamp}_{zone}_{sender}.mp4"], check=True)
     return (f'{len(MESSAGES)} invented recordings are in {root}\n\nNext:\n'

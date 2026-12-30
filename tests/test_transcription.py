@@ -126,8 +126,8 @@ class TranscriptionTests(Fixture):
     @unittest.skipUnless(HAS_FFMPEG, "FFmpeg is not installed")
     def test_words_after_a_hole_in_the_sound_keep_their_place_in_the_video(self):
         whole = self.path / "whole.mkv"
-        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "sine=440:d=6:r=16000", "-af",
-                        "aselect='not(between(t,2,4))'", "-c:a", "pcm_s16le", whole], check=True)
+        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i", "sine=440:d=6:r=16000", "-af",
+                        "aselect='not(between(t,2,4))'", "-c:a", "pcm_s16le", whole], check=True, timeout=60)
         self.assertAlmostEqual(len(transcribe.decode(whole)) / 16000, 6, delta=0.2)
 
     def test_the_most_complete_transcript_file_is_written_first(self):

@@ -58,8 +58,8 @@ class Fixture(unittest.TestCase):
         """A small real MP4: (seconds, volume) sections of a tone."""
         parts = "+".join(f"{volume}*sin(440*2*PI*t)*between(t,{sum(s for s, _ in sections[:i])},{sum(s for s, _ in sections[:i + 1])})"
                          for i, (_, volume) in enumerate(sections))
-        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", f"aevalsrc='{parts}':s={rate}:d={sum(s for s, _ in sections)}",
-                        "-c:a", "aac", str(base.with_suffix(".mp4"))], check=True)
+        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i", f"aevalsrc='{parts}':s={rate}:d={sum(s for s, _ in sections)}",
+                        "-c:a", "aac", str(base.with_suffix(".mp4"))], check=True, timeout=60)
 
 
 class UndatedTests(Fixture):

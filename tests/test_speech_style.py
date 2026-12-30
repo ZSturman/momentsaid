@@ -130,7 +130,7 @@ class SpeechStyleTests(unittest.TestCase):
     def test_compressed_audio_is_decoded_without_touching_the_source(self):
         wav = self.wav([(1000, 10000), (1000, 0), (1000, 10000)], rate=16000)
         media = self.root / "clip.m4a"
-        subprocess.run(["ffmpeg", "-v", "error", "-i", wav, "-c:a", "aac", media], check=True)
+        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", wav, "-c:a", "aac", media], check=True, timeout=60)
         before = (media.read_bytes(), media.stat().st_mtime_ns, sorted(p.name for p in self.root.iterdir()))
         result = measure(media)
         self.assertAlmostEqual(result["duration_seconds"], 3, delta=0.15)
