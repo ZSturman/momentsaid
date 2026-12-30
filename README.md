@@ -12,6 +12,8 @@
 
 ## Install
 
+> **0.2.0 is not released yet.** Until it is, the download address below does not work. Use `uv tool install --python 3.12 git+https://github.com/ZSturman/momentsaid` as the second command instead.
+
 You need a Mac with Apple Silicon and [Homebrew](https://brew.sh). In Terminal:
 
 ```sh

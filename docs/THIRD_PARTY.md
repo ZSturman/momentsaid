@@ -10,6 +10,16 @@ Momentsaid is released under the [MIT license](../LICENSE). It contains no third
 | PSF-2.0 | typing_extensions |
 | MPL-2.0 | certifi, tqdm (with MIT). Used unmodified; only changes to their own files would have to be shared |
 
+Only the optional pitch estimates (`momentsaid[pitch]`), or another Python version or system, add these:
+
+| Licence | Packages |
+|---|---|
+| ISC, MIT, MIT-0 | librosa (ISC), audioread, narwhals, platformdirs, cffi |
+| BSD | cloudpickle, colorama, decorator, httpx2-jsfetch, joblib, lazy-loader, pooch, pycparser, scikit-learn, soundfile, threadpoolctl |
+| Apache-2.0 | msgpack |
+| PSF-2.0 | audioop-lts, standard-aifc, standard-chunk, standard-sunau |
+| LGPL-2.1 or later | soxr, and the libsndfile library inside soundfile. Used unmodified as separate packages; not needed without the pitch option |
+
 ## Downloaded by the user, never included
 
 | Item | Licence |

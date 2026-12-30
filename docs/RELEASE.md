@@ -31,7 +31,7 @@ The free minutes for private repositories are shared by all of an account's repo
 ## Make it public
 
 1. Read the repository and the draft release on GitHub as a stranger would.
-2. Put the release date in `CHANGELOG.md`, build the packages again, check them and replace the ones in the draft.
+2. Put the release date in `CHANGELOG.md`, remove the "not released yet" note from the README, build the packages again, check them and replace the ones in the draft.
 3. Settings → General → Danger Zone → Change visibility.
 4. Run the **Checks** and **Fresh Mac** workflows. Both use Mac runners, which are free for public repositories. Fresh Mac installs the app and transcribes the demo on a Mac that has never seen it. It has not run before, so expect to fix the workflow itself.
 5. Turn on secret scanning with push protection and private vulnerability reporting (Settings → Advanced Security).

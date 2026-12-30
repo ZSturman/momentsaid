@@ -43,10 +43,22 @@ jobs:
   # Linux is not a supported platform; it only runs the tests that do not depend on macOS. Mac runners use up the free
   # minutes of a private repository ten times as fast, so they run once the repository is public, where they are free.
   tests-mac:
-    name: Tests (Mac)
+    name: Tests (${{ matrix.os }}, Python ${{ matrix.python }})
     if: ${{ !github.event.repository.private }}
-    runs-on: macos-latest
-    timeout-minutes: 20
+    # Never use the -large and -xlarge runners: they cost money for public repositories too.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-15, python: "3.12"}
+          - {os: macos-26, python: "3.12"}
+          - {os: macos-26, python: "3.13"}
+          - {os: macos-26, python: "3.14"}
+          - {os: macos-15-intel, python: "3.12"}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      UV_PYTHON: ${{ matrix.python }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
