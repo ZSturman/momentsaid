@@ -40,8 +40,8 @@ jobs:
       - run: uv run python -m unittest discover -s tests -v
       - run: uv build && python3 ops/hooks/check.py --package dist/*
 
-  # Linux is not a supported platform; it only runs the tests that do not depend on macOS. Mac runners use up the free
-  # minutes of a private repository ten times as fast, so they run once the repository is public, where they are free.
+  # Linux is not a supported platform; it only runs the tests that do not depend on macOS. Mac runners
+  # are free only for public repositories.
   tests-mac:
     name: Tests (${{ matrix.os }}, Python ${{ matrix.python }})
     if: ${{ !github.event.repository.private }}

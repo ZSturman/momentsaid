@@ -12,7 +12,7 @@
 - **Names**: spelling variants are merged only for participants, through `aliases`. Two other people who share a name are not told apart.
 - **Search by meaning** always returns the closest passages, even when nothing really matches.
 - **Exports**: the reader was built from the exports of one Marco Polo account. Marco Polo can change its format at any time.
-- **Hardware**: developed and tested on one Mac (M5 Pro, 24 GB, macOS 27.3). Clean installs were tested in an empty home folder on that Mac, not on another one.
+- **Hardware**: developed on one Mac (M5 Pro, 24 GB, macOS 27.3). What ran elsewhere, and what never did: [STATUS.md](STATUS.md#tested).
 - **Speaking style**: see [SPEAKING_STYLE.md](SPEAKING_STYLE.md).
 
 ## Improvements, most valuable first

@@ -1,6 +1,6 @@
 # Release checklist
 
-The repository is private. Making it public, or uploading to PyPI, needs the owner's decision.
+The repository is public. Publishing a release, or uploading to PyPI, needs the owner's decision.
 
 ## Check
 
@@ -24,20 +24,16 @@ git update-ref refs/heads/public "$(git commit-tree 'main^{tree}' -p public -m '
 MOMENTSAID_ALLOW_PUSH=1 git push origin public:main
 ```
 
-The Checks workflow then runs the private-content check, the tests and the package build. Mac tests start once the repository is public, because Mac runners are free only there.
+The Checks workflow then runs the private-content check, the tests and the package build. Standard Linux and Mac runners are free for public repositories; runners with `-large` or `-xlarge` in their name are not.
 
-The free minutes for private repositories are shared by all of an account's repositories. To push without using any, run the same checks locally and turn the workflow off for the push: `gh workflow disable checks.yml`, then `gh workflow enable checks.yml`.
+## Publish a release
 
-## Make it public
-
-1. Read the repository and the draft release on GitHub as a stranger would.
-2. Put the release date in `CHANGELOG.md`, remove the "not released yet" note from the README, build the packages again, check them and replace the ones in the draft.
-3. Settings → General → Danger Zone → Change visibility.
-4. Run the **Checks** and **Fresh Mac** workflows. Both use Mac runners, which are free for public repositories. Fresh Mac installs the app and transcribes the demo on a Mac that has never seen it. It has not run before, so expect to fix the workflow itself.
-5. Turn on secret scanning with push protection and private vulnerability reporting (Settings → Advanced Security).
-6. Publish the draft release. This creates the tag and makes the download link in the README work.
-7. Follow the README once from the public page, on another Mac if possible.
-8. PyPI, if ever wanted: remove the `Private :: Do Not Upload` classifier, build again and upload.
+1. Put the release date in `CHANGELOG.md`, and for 0.2.0 remove the "not released yet" note from the README. Update the `public` branch.
+2. Run the **Checks** and **Fresh Mac** workflows and wait for both. Fresh Mac installs the app and transcribes the demo on Macs that have never seen it.
+3. Build the packages from a clean clone of `public`, check them and replace the ones in the draft.
+4. Publish the draft. This creates the tag and makes the download link in the README work.
+5. Follow the README once from the public page, on another Mac if possible.
+6. PyPI, if ever wanted: remove the `Private :: Do Not Upload` classifier, build again and upload.
 
 ## What guards against publishing by accident
 

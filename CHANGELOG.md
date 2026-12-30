@@ -34,6 +34,7 @@ The first version prepared for other people. The app was called Marco Polo Life 
 - A failed model download stopped every later step, and a killed job blocked processing until a restart.
 - Words after a hole in the sound track were timed too early.
 - Only Pacific time zones were recognized.
+- The demo no longer uses an FFmpeg 9.1 setting that can hang.
 
 **Known limits**
 
@@ -41,6 +42,6 @@ The first version prepared for other people. The app was called Marco Polo Life 
 - Everything in a recording is attributed to its sender. Voices are not told apart.
 - Exports from one Marco Polo account were tested.
 - Transcripts contain mistakes, and noisy recordings can contain invented words.
-- Developed and tested on one Apple Silicon Mac. Linux and Windows are not supported.
+- Developed on one Apple Silicon Mac; installation, transcription and search also ran on GitHub's Macs with macOS 15 and 26. On an Intel Mac, transcription is not available. Linux and Windows are not supported.
 - Setup needs Terminal, Homebrew, uv and FFmpeg.
 - Search by meaning always returns the closest passages, even when nothing really matches.

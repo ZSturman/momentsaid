@@ -1,17 +1,17 @@
 # Distribution audit
 
-2026-12-29, version 0.2.0. **Result: ready to be published as source code for technical users. Not ready as an app for everyone.** Nothing has been published.
+2026-12-29, version 0.2.0. **Result: ready to be published as source code for technical users. Not ready as an app for everyone.** The source is public since that day. The release is still a draft.
 
-## Before publishing
+## Conditions
 
 | Step | Why |
 |---|---|
 | Publish only the `public` branch | The private development history carries a personal email address and first names. `public` starts with one commit and has no older history ([RELEASE.md](RELEASE.md)) |
-| Install on another Mac | Clean installs were tested in an empty home folder with nothing cached, but only on one Mac. The Fresh Mac workflow does it on GitHub's hardware once the repository is public |
+| Install on another Mac | Done on GitHub's Macs with macOS 15 and 26 ([results](STATUS.md#tested)). Nobody else has tried it yet |
 
 ## Name
 
-Called Momentsaid since 2026-12-29. The earlier working title, Conversation Archive, was dropped because `hansonbros/conversation-archive` has the same title, package name, command and a similar purpose. No exact match for Momentsaid was found on GitHub, PyPI, npm, Homebrew or the App Store. That is not a trademark clearance.
+Called Momentsaid since 2026-12-29. The earlier working title, Conversation Archive, was dropped because `hansonbros/conversation-archive` has the same title, package name, command and a similar purpose. No exact match for Momentsaid was found on GitHub, PyPI, npm, Homebrew, the App Store or in a web search for trademarks. Registered marks with a similar beginning exist for photo and video software (Moment, Momenti). That is not a trademark clearance.
 
 ## What still limits the audience
 
@@ -51,6 +51,7 @@ Repeat the checks in [RELEASE.md](RELEASE.md) before every release. The `Private
 | Outgoing connections | Model downloads from Hugging Face on first use, telemetry off. Requests to LM Studio go to 127.0.0.1 without a proxy or redirects |
 | Page content | A content security policy allows only the app's own files. No HTML is built from archive text |
 | Model files | Pinned to exact versions, in formats that cannot run code when loaded |
+| Repository | Secret scanning with push protection, Dependabot alerts and private vulnerability reports are on. Workflows have read-only access, and those from other people's forks wait for approval |
 | Dependencies | `pip-audit` reports no known vulnerabilities. Licences: [THIRD_PARTY.md](THIRD_PARTY.md) |
 
 What the app cannot protect against is in [PRIVACY.md](PRIVACY.md).
