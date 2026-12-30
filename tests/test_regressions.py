@@ -6,7 +6,9 @@ from threading import Thread
 from unittest import mock
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
+import array
 import json
+import math
 import shutil
 import socket
 import sqlite3
@@ -56,10 +58,11 @@ class Fixture(unittest.TestCase):
 
     def video(self, base, *sections, rate=16000):
         """A small real MP4: (seconds, volume) sections of a tone."""
-        parts = "+".join(f"{volume}*sin(440*2*PI*t)*between(t,{sum(s for s, _ in sections[:i])},{sum(s for s, _ in sections[:i + 1])})"
-                         for i, (_, volume) in enumerate(sections))
-        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i", f"aevalsrc='{parts}':s={rate}:d={sum(s for s, _ in sections)}",
-                        "-c:a", "aac", str(base.with_suffix(".mp4"))], check=True, timeout=60)
+        # The sound is made here: FFmpeg 9.1's own generator (aevalsrc) never finished on the GitHub Macs.
+        sound = array.array("h", (round(32767 * volume * math.sin(2 * math.pi * 440 * n / rate))
+                                  for seconds, volume in sections for n in range(int(seconds * rate))))
+        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-f", "s16le", "-ar", str(rate), "-ac", "1", "-i", "pipe:0",
+                        "-c:a", "aac", str(base.with_suffix(".mp4"))], input=sound.tobytes(), check=True, timeout=60)
 
 
 class UndatedTests(Fixture):
