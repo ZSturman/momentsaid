@@ -58,11 +58,11 @@ class Fixture(unittest.TestCase):
 
     def video(self, base, *sections, rate=16000):
         """A small real MP4: (seconds, volume) sections of a tone."""
-        # The sound is made here: FFmpeg 9.1's own generator (aevalsrc) never finished on the GitHub Macs.
+        # FFmpeg 9.1's default AAC coder never finishes on 16 kHz sound that starts with a second of pure silence.
         sound = array.array("h", (round(32767 * volume * math.sin(2 * math.pi * 440 * n / rate))
                                   for seconds, volume in sections for n in range(int(seconds * rate))))
         subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-f", "s16le", "-ar", str(rate), "-ac", "1", "-i", "pipe:0",
-                        "-c:a", "aac", str(base.with_suffix(".mp4"))], input=sound.tobytes(), check=True, timeout=60)
+                        "-c:a", "aac", "-aac_coder", "fast", str(base.with_suffix(".mp4"))], input=sound.tobytes(), check=True, timeout=60)
 
 
 class UndatedTests(Fixture):

@@ -110,7 +110,7 @@ def make_demo(folder):
             length = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", speech],
                                     check=True, capture_output=True, text=True).stdout.strip()
             subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i", f"color={color}:s=360x640:r=10", "-i", speech,
-                            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-map_metadata", "-1", "-t", length,
+                            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-aac_coder", "fast", "-map_metadata", "-1", "-t", length,
                             folder / f"{stamp}_{zone}_{sender}.mp4"], check=True)
     return (f'{len(MESSAGES)} invented recordings are in {root}\n\nNext:\n'
             f'  export MOMENTSAID_DATA="{root}-data"    # keeps the demo apart from your own archive\n'
